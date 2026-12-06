@@ -56,7 +56,7 @@
   <header class="card motif-card p-4 flex items-start justify-between gap-3 mb-4" data-motif="🍋">
     <div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight">🍋 Ischia Escape</h1>
-      <p class="muted text-sm">Sept 22–27, 2027 · {{ groupSize }} guests · €{{ villaCost.toLocaleString() }} villa (€{{ Math.round(villaCost / Math.max(1, groupSize)) }}/person)</p>
+      <p class="muted text-sm">Sept 22–27, 2027 · Fiaiano (Barano) · {{ groupSize }} guests · €{{ villaCost.toLocaleString() }} villa (€{{ Math.round(villaCost / Math.max(1, groupSize)) }}/person)</p>
       <div class="flex items-center gap-2 flex-wrap mt-1.5">
         <p class="text-xs font-bold accent" v-if="daysLeft > 0">⏳ {{ daysLeft }} days to go</p>
         <p class="text-xs font-bold accent" v-else>🎉 It's trip time!</p>
@@ -120,8 +120,25 @@
   <!-- ================= TRANSPORT ================= -->
   <section data-tab="move" v-if="tab==='move'" class="space-y-4">
     <div class="card motif-card p-4" data-motif="🚤">
-      <h2 class="text-xl font-black">🚦 Getting around cheat sheet</h2>
-      <p class="text-xs muted">Prices are ballpark from published fares. Timetables change by season, so confirm on the operator apps ~2 weeks before.</p>
+      <h2 class="text-xl font-black">🚦 Getting around from Fiaiano</h2>
+      <p class="text-xs muted">Your villa sits in <b>Pineta di Fiaiano (Barano d'Ischia)</b> right by Indiana Park Ischia — up in the cool pine hills overlooking the Aragonese Castle and only 12–15 min from Ischia Porto.</p>
+    </div>
+
+    <!-- Exact Distances & Times from Fiaiano Villa -->
+    <div class="card motif-card p-4 space-y-2.5" data-motif="🌲">
+      <div>
+        <h3 class="font-black text-base">📍 Exact travel times from your Fiaiano villa</h3>
+        <p class="text-xs muted">Because Fiaiano is on a scenic hill above the coastal loop, <b>Bus Line 6 (176)</b> links you to Ischia Porto (~every 30–60 min) and <b>Line 10</b> runs toward Maronti. For 25 people, pre-booked minibuses save huge wait time.</p>
+      </div>
+      <div class="space-y-1.5">
+        <div v-for="r in fiaianoRoutes" :key="r.to" class="rounded-xl p-2.5 space-y-0.5" style="border:1px solid var(--border)">
+          <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <p class="font-extrabold text-xs">{{ r.icon }} {{ r.to }}</p>
+            <span class="chip">{{ r.drive }} · {{ r.taxi }}</span>
+          </div>
+          <p class="text-xs muted">{{ r.bus }}</p>
+        </div>
+      </div>
     </div>
 
     <!-- Daily Service Hours & Shutdown Cutoffs -->
@@ -401,32 +418,32 @@ const days = [
       { icon:'🚕', label:'Taxi NAP → Molo Beverello (ferry port)', mins:30, cost:'Fixed fare about €24 per taxi', note:'Say "tariffa predefinita" and use the official queue. A taxi seats 4, so 25 people need 7 taxis or 2–4 pre-booked minibuses. Alibus (about €5 each) also runs from the airport to the port area.' },
       { icon:'⏳', label:'Buy tickets and board (buffer)', mins:35, note:'Buy online in advance if possible. Hydrofoils run roughly hourly in Sept.', verify:true },
       { icon:'⛴️', label:'Hydrofoil Naples (Molo Beverello) → Ischia Porto', mins:55, cost:'About €22–25 per person', note:'Operators: Alilauro, SNAV (about 50–65 min depending on the Ischia port).', verify:true },
-      { icon:'🚐', label:'Ischia Porto → villa', mins:30, cost:'Taxi or minibus ~€20–40 each way (confirm with host)', note:'Ischia taxis and "micro-taxis" are plentiful. Ask the villa host to pre-book a minibus for the group and luggage.' }
+      { icon:'🚐', label:'Ischia Porto → Fiaiano villa (Pineta di Fiaiano)', mins:15, cost:'Official taxi baseline ~€22 or pre-booked minibus', note:'Only ~4–5 km uphill from Ischia Porto! Ask the villa host to pre-book minibuses for 25 people + luggage, or use Bus Line 6 (176, 15–18 min) if traveling light.' }
     ],
-    endNote:'Welcome dinner at the villa. Ask your host to arrange a chef or take-away.',
-    tips:['Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','If your flight is late, the last Naples → Ischia sailings can be around 20:00–21:00 in Sept. Have a backup (Pozzuoli slow ferry or private boat).'] },
+    endNote:'Welcome dinner at the villa in the Fiaiano pine hills. Ask your host to arrange a chef or take-away.',
+    tips:['Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto (closest port!).','If your flight is late, the last Naples → Ischia sailings leave around 21:00–21:55 in Sept.'] },
 
-  { id:'d2', short:'Thu 23', emoji:'⛵', motif:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave the villa at:', defaultStart:'08:30',
-    summary:'Morning sailing lesson while the wind is gentle, a long seaside lunch, then sand and sea in the afternoon.',
+  { id:'d2', short:'Thu 23', emoji:'⛵', motif:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave Fiaiano villa at:', defaultStart:'08:30',
+    summary:'Morning sailing lesson out of Forio while the wind is gentle, a long seaside lunch, then Citara or Maronti beach in the afternoon.',
     legs:[
-      { icon:'🚕', label:'Villa → sailing school (e.g., Forio port)', mins:25, cost:'Taxi ~€20–35 or CS bus ~€2', note:'Adjust for your villa location. Bus line CS (anti-clockwise) is fastest toward Forio.' },
+      { icon:'🚐', label:'Fiaiano villa → Forio port sailing school', mins:25, cost:'Taxi ~€30–32 or pre-booked minibus', note:'~9–11 km across the island. By public bus, take Line 6 to Ischia Porto then CS to Forio (~50 min total), so a minibus is much faster for the group.' },
       { icon:'⛵', label:'Beginner sailing lesson / intro session', mins:180, note:'Most intro lessons are 2.5–3.5 hours. Book multiple boats if the group is large.' },
-      { icon:'🍝', label:'Lunch by the water', mins:75 },
-      { icon:'🚕', label:'Transfer to beach (Citara or Maronti)', mins:20, cost:'Taxi ~€15–25 or bus ~€2' },
-      { icon:'🏖️', label:'Beach, swim and spritz', mins:210, note:'Rent loungers at a lido (about €10–25 per person).' },
-      { icon:'🚕', label:'Beach → villa', mins:25, cost:'Taxi ~€20–30' }
+      { icon:'🍝', label:'Lunch by the water in Forio', mins:75 },
+      { icon:'🚕', label:'Forio port → Citara Beach (or Maronti)', mins:15, cost:'Taxi ~€12–18 or bus ~€2' },
+      { icon:'🏖️', label:'Beach, swim and spritz', mins:210, note:'Rent loungers at a lido (about €10–25 per person). Citara sits right next to Poseidon Thermal Gardens.' },
+      { icon:'🚐', label:'Beach → Fiaiano villa', mins:25, cost:'Taxi ~€30–35 (from Citara) or ~€25–30 (from Maronti)' }
     ],
-    endNote:'Sunset aperitivo at the villa terrace.',
-    tips:['Book the school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.'] },
+    endNote:'Sunset aperitivo at the Fiaiano villa terrace overlooking the pine forest and bay.',
+    tips:['Book the school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Bonus right next door: Indiana Park Ischia (ziplines & treetop ropes) is steps from your villa for anyone who prefers land adventures!'] },
 
   { id:'wedding', short:'Fri 24', emoji:'💍', motif:'🥂', date:'Friday, Sept 24', title:'Wedding at the villa (ceremony time TBD)', startLabel:'', defaultStart:'10:00',
-    summary:'Wedding day at the villa. The ceremony is planned for early afternoon (time still TBD, so adjust it in the Wedding tab). The timeline and vendor checklist are in the Wedding tab.',
-    legs:[], endNote:'', tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Arrange a late-night shuttle or taxis for guests staying elsewhere. Ischia taxis can be scarce after midnight.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
+    summary:'Wedding day at the Fiaiano villa. The ceremony is planned for early afternoon (time still TBD, so adjust it in the Wedding tab). The timeline and vendor checklist are in the Wedding tab.',
+    legs:[], endNote:'', tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Because Fiaiano sits up in the hills off the main coastal strip, pre-book late-night shuttles or taxis for any guests/vendors leaving after 22:00.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
 
-  { id:'d3', short:'Sat 25', emoji:'🏛️', motif:'🍋', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave the villa at:', defaultStart:'06:45',
-    summary:'Early hydrofoil to Naples, a quick transfer to the Circumvesuviana train, then 3–4 hours at Pompeii before heading back.',
+  { id:'d3', short:'Sat 25', emoji:'🏛️', motif:'🍋', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'07:00',
+    summary:'Quick 15-min hop down to Ischia Porto for the morning hydrofoil, Circumvesuviana train to Pompeii, 3–4 hours at the ruins, and back to Fiaiano.',
     legs:[
-      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Minibus/taxi ~€20–40' },
+      { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Taxi ~€22 or pre-booked minibus (Bus Line 6: 15–18 min)' },
       { icon:'⏳', label:'Ticket/boarding buffer', mins:30, verify:true },
       { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', verify:true },
       { icon:'🚕', label:'Molo Beverello → Napoli Garibaldi (Circumvesuviana)', mins:25, cost:'Taxi ~€12–15 or metro Line 1 from Municipio ~€1.50–2', note:'Walking takes about 30 min. Metro Line 1 (Municipio → Garibaldi) is the easy option. Groups can use a minibus.' },
@@ -438,17 +455,17 @@ const days = [
       { icon:'🚕', label:'Garibaldi → Molo Beverello', mins:25, cost:'Taxi ~€12–15 or metro' },
       { icon:'⏳', label:'Boarding buffer', mins:30, verify:true },
       { icon:'⛴️', label:'Hydrofoil Naples → Ischia Porto', mins:55, cost:'~€22–25 pp', verify:true },
-      { icon:'🚐', label:'Ischia Porto → villa', mins:30, cost:'Minibus/taxi ~€20–40' }
+      { icon:'🚐', label:'Ischia Porto → Fiaiano villa', mins:15, cost:'Taxi ~€22 or pre-booked minibus' }
     ],
-    endNote:'Target: back at the villa for a late dinner. Check the last hydrofoil BEFORE you book your return slot.',
-    tips:['Ticket-check: Pompeii is typically open 09:00–19:00 (last entry about 17:30 in Sept).','Fast alternative for the whole group: a private minibus or driver from Ischia Porto ferry to Pompeii (~€250–400 for the day). Ask your villa host.','Pickpockets target the Circumvesuviana. Keep bags in front.'] },
+    endNote:'Target: back at the Fiaiano villa for dinner. Check the last hydrofoil BEFORE you book your return slot.',
+    tips:['Ticket-check: Pompeii is typically open 09:00–19:00 (last entry about 17:30 in Sept).','Fast alternative for 25 people: private minibuses/coach waiting at Naples port to Pompeii and back.','Pickpockets target the Circumvesuviana. Keep bags in front.'] },
 
-  { id:'d5', short:'Sun 26', emoji:'🏺', motif:'🍹', date:'Sunday, Sept 26', title:'Rome day trip', startLabel:'Leave the villa at:', defaultStart:'05:45',
-    summary:'A long but doable day: first hydrofoil, high-speed train to Rome, a classic highlights loop, then back to the island.',
+  { id:'d5', short:'Sun 26', emoji:'🏺', motif:'🍹', date:'Sunday, Sept 26', title:'Rome day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'06:00',
+    summary:'A long but doable day: quick 15-min ride from Fiaiano to the first hydrofoil, high-speed train to Rome, a classic highlights loop, then back to Ischia.',
     legs:[
-      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Pre-booked minibus/taxi' },
+      { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Pre-booked minibus / taxi (~€22 + night fee before 06:00)' },
       { icon:'⏳', label:'Ticket/boarding buffer (first sailing)', mins:25, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Ischia → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', note:'Confirm that an early-morning sailing exists for the date.', verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', note:'Confirm that an early-morning sailing exists for the date.', verify:true },
       { icon:'🚇', label:'Molo Beverello → Napoli Centrale', mins:25, cost:'Metro Line 1 to Garibaldi ~€1.50–2 or taxi ~€12–15' },
       { icon:'⏳', label:'Station buffer', mins:20 },
       { icon:'🚄', label:'Frecciarossa/Italo Napoli Centrale → Roma Termini', mins:70, cost:'~€20–50 pp if booked early, more last-minute', note:'Book seats in advance on Trenitalia or Italo (reserved seating). Groups of 10+ can request group fares.', verify:true },
@@ -458,18 +475,18 @@ const days = [
       { icon:'🚇', label:'Return to Termini', mins:20 },
       { icon:'🚄', label:'Train Roma Termini → Napoli Centrale', mins:70, cost:'~€20–50 pp', verify:true },
       { icon:'🚇', label:'Napoli Centrale → Molo Beverello', mins:25 },
-      { icon:'⛴️', label:'Last hydrofoil Naples → Ischia', mins:55, note:'⚠️ Last sailings can be around 20:00–21:00. If you miss it, you may need a private boat.', verify:true },
-      { icon:'🚐', label:'Ischia Porto → villa', mins:30 }
+      { icon:'⛴️', label:'Last ferry/hydrofoil Naples → Ischia Porto', mins:55, note:'⚠️ Leave Roma Termini by ~18:00–18:30 to make the last ~21:00–21:55 Ischia crossing.', verify:true },
+      { icon:'🚐', label:'Ischia Porto → Fiaiano villa', mins:15, cost:'Pre-booked minibus / taxi (~€22 + night fee after 22:00)' }
     ],
-    endNote:'This is a ~16 hr day. Plan the return around the LAST ferry, not the last train.',
-    tips:['Safer option for the group: book the return train for a time that reaches Naples at least 90 minutes before the last Ischia hydrofoil.','Alternative: private driver Naples ↔ Rome (~2–2.5 hr each way) takes the train risk away for larger groups.','Skip the Vatican if time is tight. The classic loop (Colosseum, Forum, Trevi, Pantheon, Piazza Navona) is walkable.'] },
+    endNote:'This is a ~15.5 hr day. Plan the return around the LAST ferry (~21:00–21:55), not the last train.',
+    tips:['Safer option for the group: book the return train for a time that reaches Naples at least 90 minutes before the last Ischia ferry.','Alternative: private driver/coach Naples ↔ Rome (~2–2.5 hr each way) takes the train risk away for 25 people.','Skip the Vatican if time is tight. The classic loop (Colosseum, Forum, Trevi, Pantheon, Piazza Navona) is walkable.'] },
 
   { id:'d6', short:'Mon 27', emoji:'🧳', motif:'🚤', date:'Monday, Sept 27', title:'Depart', startLabel:'Flight departs NAP at:', defaultStart:'14:00', reverse:true,
-    summary:'The schedule counts backwards from your flight time. Build in a generous buffer for the ferry, the port and the airport.',
+    summary:'The schedule counts backwards from your flight time. Being only 15 min from Ischia Porto gives you a smoother departure morning.',
     legs:[
-      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Pre-booked minibus' },
+      { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Pre-booked minibus or taxi (~€22)' },
       { icon:'⏳', label:'Buffer + ticket check', mins:35, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Ischia → Naples', mins:55, cost:'~€22–25 pp', verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples', mins:55, cost:'~€22–25 pp', verify:true },
       { icon:'🚕', label:'Molo Beverello → NAP', mins:30, cost:'Fixed fare ~€24 per taxi' },
       { icon:'🛂', label:'Check-in + security (international)', mins:120 }
     ],
@@ -477,12 +494,23 @@ const days = [
     tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 on departure day unless you take the very first hydrofoil.'] }
 ];
 
+/* ---------- exact routes from Fiaiano villa (Pineta di Fiaiano / Adventure Park) ---------- */
+const fiaianoRoutes = [
+  { icon:'⛴️', to:'Ischia Porto (Ferries & Hydrofoils)', drive:'12–15 min', taxi:'~€22 baseline', bus:'Direct EAV Bus Line 6 (Line 176): 15–18 min, runs ~every 30–60 min (05:35 to ~23:00).' },
+  { icon:'🏰', to:'Ischia Ponte / Aragonese Castle / Cartaromana', drive:'10–12 min', taxi:'~€18–22', bus:'Closest coastal town (4–5 km downhill). Bus requires a transfer via Pilastri/Porto, so taxi/minibus is much faster.' },
+  { icon:'🏖️', to:'Maronti Beach (Barano)', drive:'15–20 min', taxi:'~€25–30', bus:'Same municipality (Barano). Bus Line 10 links Fiaiano to Maronti (~30–45 min with hillside stops).' },
+  { icon:'⛵', to:'Forio Port (Sailing Schools)', drive:'20–25 min', taxi:'~€30–32', bus:'~9–11 km away. By bus: Line 6 to Ischia Porto + CS line to Forio (~45–55 min total).' },
+  { icon:'♨️', to:'Citara Beach & Poseidon Thermal Gardens', drive:'25–30 min', taxi:'~€32–38', bus:'Line 6 to Ischia Porto + CS/Line 2 toward Citara (~55–65 min).' },
+  { icon:'🌿', to:'Lacco Ameno / San Montano / Negombo', drive:'15–20 min', taxi:'~€25–30', bus:'Line 6 to Ischia Porto + CS line to Lacco Ameno (~40–45 min).' },
+  { icon:'🍋', to:'Sant\'Angelo Village', drive:'25–30 min', taxi:'~€30–35', bus:'Bus via Barano/CD (~50 min) or taxi to Maronti + water taxi (08:00–19:00).' }
+];
+
 /* ---------- daily service hours & shutdown cutoffs ---------- */
 const serviceHours = [
   { icon:'⛴️', service:'Fast hydrofoils (Alilauro / SNAV)', cutoff:'Last ~17:00 – 19:00', detail:'Depart Molo Beverello starting ~06:00. High-speed Alilauro & SNAV runs usually finish earlier in the evening (varies by weekday/weekend & island port).' },
   { icon:'🛳️', service:'Late ferries & Caremar (Porta di Massa / Pozzuoli)', cutoff:'Last ~21:00 – 22:00', detail:'Caremar evening hydrofoil (~21:05) and Medmar/Caremar slow ferries (~21:55) are the final public crossings to Ischia until ~06:00 AM.' },
-  { icon:'🚕', service:'Ischia taxis & micro-taxis', cutoff:'24/7 · Night fee 22:00–06:00', detail:'Night surcharge (+~€3 flat or ~30%) starts at 22:00. Street taxis become scarce after ~22:00 outside the main ports — pre-book for 25 people or call Radio Taxi Ischia: +39 081 992550.' },
-  { icon:'🚌', service:'Ischia EAV island buses (CS / CD)', cutoff:'Last ~22:00 – 23:30', detail:'Start ~05:30–06:00 (every 15–20 min by day). In late September, regular lines wind down before midnight (1:00 AM night buses are mainly July–Aug). Check the Ischia Move app.' },
+  { icon:'🚕', service:'Ischia taxis & micro-taxis', cutoff:'24/7 · Night fee 22:00–06:00', detail:'Night surcharge (+~€3 flat or ~30%) starts at 22:00. Because Fiaiano is up in the hills, street taxis are rare after ~22:00 — pre-book for 25 people or call Radio Taxi Ischia: +39 081 992550.' },
+  { icon:'🚌', service:'Fiaiano Bus Line 6 (176) & Island Buses (CS/CD)', cutoff:'Last ~22:00 – 23:30', detail:'Line 6 (Fiaiano ↔ Ischia Porto) runs ~05:35 to ~23:00/midnight (hourly, every 30–60 min, 15–18 min ride). Regular island lines wind down before midnight in late Sept. Check Ischia Move app.' },
   { icon:'🚤', service:'Ischia water taxis (Maronti ↔ Sant\'Angelo)', cutoff:'08:00 – 19:00', detail:'Daytime on-demand shuttle only. After 19:00 requires private booking with ~50% night surcharge.' },
   { icon:'✈️', service:'Naples Alibus (Airport ↔ Port)', cutoff:'Last ~23:50 (NAP) / ~00:00 (Port)', detail:'Runs ~06:00 to midnight every 15–20 min. Official Naples taxis run 24/7 (fixed €24 fare NAP ↔ Molo Beverello).' },
   { icon:'🚆', service:'Circumvesuviana (Pompei Scavi → Naples)', cutoff:'Last ~22:52 (practical: ~18:30)', detail:'Trains run until ~22:52, but to catch the last Naples→Ischia ferry (~21:00–22:00) leave Pompeii by ~18:30–19:00.' },
@@ -516,7 +544,7 @@ const luggageTips = [
 
 /* ---------- sailing ---------- */
 const sailing = [
-  { name:'Yacht Club Vela.it (Forio)', type:'Local school', what:'Local sailing school at Forio port offering practical and theory sessions for adults and children, beginners welcome.', where:'Forio d\'Ischia (west coast), about 25–30 min from most villas.', good:'A casual morning lesson with a local feel. Confirm English instruction.' },
+  { name:'Yacht Club Vela.it (Forio)', type:'Local school', what:'Local sailing school at Forio port offering practical and theory sessions for adults and children, beginners welcome.', where:'Forio d\'Ischia (west coast), ~20–25 min from your Fiaiano villa (~€30–32 taxi).', good:'A casual morning lesson with a local feel. Confirm English instruction.' },
   { name:'Punta Imperatore Boat Club (Forio)', type:'Local school', what:'Courses for adults and children combining basics (wind, knots, terms) with hands-on time on school boats under instructors.', where:'Forio / Punta Imperatore area.', good:'Beginners who want fundamentals. Ask about multi-day packages and group sizes.' },
   { name:'Skippered private sail + lesson', type:'Charter', what:'Hire a skippered sailboat for a half-day and ask the skipper to teach you to helm and trim. Easy to scale for a group with multiple boats.', where:'Departs from Ischia Porto, Forio or Naples.', good:'Groups of 6–12. Combine a lesson with swimming stops (e.g., around Procida or the Aragonese Castle).' },
   { name:'Sailsquare-style experiences', type:'Experience', what:'Short introductory sailing experiences listed on booking platforms for Naples, Ischia, Procida and Capri, with a skipper.', where:'Naples Bay.', good:'Low-commitment tasters. Check reviews and cancellation policy.' },
@@ -533,11 +561,11 @@ const sailQs = [
 
 /* ---------- beaches ---------- */
 const beaches = [
-  { name:'Spiaggia dei Maronti', motif:'🐚', town:'Barano d\'Ischia (south)', vibe:'Ischia\'s longest sandy beach (~2.5 km) with steaming fumaroles, lidos and restaurants. Lively and scenic.', get:'Bus CD toward Barano, then local bus or taxi down to the beach. Water taxis connect to Sant\'Angelo.', best:'A big group day, swimming, and hot-sand "natural sauna" spots.' },
-  { name:'Citara + Poseidon Gardens', motif:'🍹', town:'Forio (west)', vibe:'Wide volcanic-sand beach next to the Poseidon thermal park. Lovely sunsets.', get:'Bus CS to Forio then a local bus (or taxi) to Citara.', best:'Combine beach plus thermal pools in a single stop.' },
-  { name:'Sant\'Angelo', motif:'🍋', town:'Serrara Fontana (south-west)', vibe:'Car-free fishing village on a tiny peninsula, with colorful restaurants and hot springs at Cavascura/Sorgeto.', get:'Bus + short walk (no cars), or water taxi from Maronti.', best:'A romantic lunch and wandering the lanes.' },
-  { name:'Cartaromana + Aragonese Castle', motif:'⛵', town:'Ischia Ponte (east)', vibe:'Calm, small bay in front of the Aragonese Castle, with sunken Roman ruins nearby.', get:'Easy from Ischia Porto by bus or a 20–25 min walk.', best:'A relaxed half day close to the port.' },
-  { name:'San Montano', motif:'🐚', town:'Lacco Ameno (north)', vibe:'Sheltered bay with calm water, ideal for kids and anyone who prefers a gentle sea.', get:'Bus CS to Lacco Ameno and then a short walk or taxi.', best:'Calm swimming, evening aperitivo.' }
+  { name:'Spiaggia dei Maronti', motif:'🐚', town:'Barano d\'Ischia (south · 15–20 min)', vibe:'Ischia\'s longest sandy beach (~2.5 km) with steaming fumaroles, lidos and restaurants. Same municipality as your villa!', get:'15–20 min by taxi from Fiaiano (~€25–30), or EAV Bus Line 10 (~30–45 min). Water taxis connect to Sant\'Angelo (08:00–19:00).', best:'Closest big sandy beach for a 25-person group day and hot-sand spots.' },
+  { name:'Cartaromana + Aragonese Castle', motif:'⛵', town:'Ischia Ponte (east · 10–12 min)', vibe:'Calm, small bay right below Fiaiano in front of the Aragonese Castle, with sunken Roman ruins nearby.', get:'Only 10–12 min downhill by taxi (~€18–22) — your closest coastal spot!', best:'An easy half day, dinner in Ischia Ponte, or morning swim.' },
+  { name:'Citara + Poseidon Gardens', motif:'🍹', town:'Forio (west · 25–30 min)', vibe:'Wide volcanic-sand beach next to the Poseidon thermal park. Lovely west-facing sunsets.', get:'25–30 min by taxi/minibus from Fiaiano (~€32–38), or Bus Line 6 to Porto + CS/Line 2 (~1 hr). Easy to pair with Forio sailing!', best:'Combine beach plus thermal pools right after your sailing lesson.' },
+  { name:'San Montano', motif:'🐚', town:'Lacco Ameno (north · 15–20 min)', vibe:'Sheltered bay with calm water next to Negombo thermal park, ideal for gentle swimming.', get:'15–20 min by taxi from Fiaiano (~€25–30), or Bus Line 6 to Porto + CS (~40–45 min).', best:'Calm swimming, Negombo spa day, evening aperitivo.' },
+  { name:'Sant\'Angelo', motif:'🍋', town:'Serrara Fontana (south-west · 25–30 min)', vibe:'Car-free fishing village on a tiny peninsula, with colorful restaurants and hot springs at Cavascura/Sorgeto.', get:'25–30 min by taxi (~€30–35) + short walk, or taxi to Maronti + water taxi.', best:'A romantic lunch and wandering the car-free lanes.' }
 ];
 
 /* ---------- wedding ---------- */
@@ -581,7 +609,8 @@ const eats = [
   { icon:'🌋', name:'Cavascura / Sorgeto hot springs', text:'Natural hot springs and rock pools by the sea near Sant\'Angelo and Panza.', tip:'Wear water shoes. Access can involve steps or a short boat ride.' },
   { icon:'🐇', name:'Must-try local dishes', text:'Coniglio all\'ischitana (Ischian-style rabbit), spaghetti alle vongole, fresh fish and seafood, pizza, lemon desserts, and limoncello.', tip:'Ask your villa host for the best family-run trattoria nearby and reserve early for 10+.' },
   { icon:'🌅', name:'Sunset spots', text:'Forio\'s Chiesa del Soccorso, Sant\'Angelo\'s viewpoints, and Citara beach all face west for golden-hour views.' },
-  { icon:'🏰', name:'Aragonese Castle (Ischia Ponte)', text:'Medieval castle on a rocky islet reached by a causeway, with panoramic views of the bay.', tip:'Allow 2 hours, and wear comfortable shoes.' }
+  { icon:'🌲', name:'Indiana Park Ischia (Right next door!)', text:'Ziplines, treetop ropes courses and shaded walking trails right inside Pineta di Fiaiano — literally steps from your villa.', tip:'Fun casual hangout for guests with spare time on arrival or wedding morning.' },
+  { icon:'🏰', name:'Aragonese Castle (Ischia Ponte)', text:'Medieval castle on a rocky islet reached by a causeway, only 10–12 min downhill from Fiaiano, with panoramic views of the bay.', tip:'Allow 2 hours, and wear comfortable shoes.' }
 ];
 
 /* ---------- pack & phrases ---------- */
@@ -626,10 +655,10 @@ const optLegsDef = [
     { id:'slow', name:'Slow ferry (Medmar / Caremar)', unit:'pp', price:14, cap:50, time:90, est:true, note:'Cheaper and good for luggage, but ~80–90 min. Departs from a different Naples dock.' },
     { id:'boat', name:'Private boat transfer', unit:'veh', price:900, cap:12, time:50, est:true, note:'Door-to-door by sea, flexible with late returns. Usually €600–1,200 per boat. Great fallback if you miss the last ferry.' }
   ]},
-  { id:'villa', icon:'🏡', title:'Ischia Porto ↔ villa', uses:6, when:'Every ferry arrival and departure.', opts:[
-    { id:'taxi', name:'Ischia taxis / micro-taxis', unit:'veh', price:25, cap:4, time:25, est:true, note:'About €15–40 per car depending on the village. Scarce in the early morning, so pre-book.' },
-    { id:'van', name:'Villa-host minibus / NCC driver', unit:'veh', price:70, cap:8, time:25, est:true, note:'Ask your host. Local drivers often quote flat rates and know the narrow roads.' },
-    { id:'bus', name:'EAV island bus', unit:'pp', price:2.2, cap:50, time:45, est:false, note:'About €1.70–2.20 each. Only practical for light luggage and a villa near a bus stop.' }
+  { id:'villa', icon:'🏡', title:'Ischia Porto ↔ Fiaiano villa (Pineta di Fiaiano)', uses:6, when:'Every ferry arrival and departure (~4–5 km uphill).', opts:[
+    { id:'taxi', name:'Ischia taxis / micro-taxis', unit:'veh', price:22, cap:4, time:15, est:false, note:'Official baseline ~€22 (12–15 min). Night surcharge (+~€3 or 30%) after 22:00. Pre-book for 25 people (7 cars).' },
+    { id:'van', name:'Villa-host minibus / NCC driver', unit:'veh', price:65, cap:8, time:15, est:true, note:'Ask your host for flat-rate local vans (~€55–75/van) that handle Fiaiano\'s hillside roads and luggage in one trip.' },
+    { id:'bus', name:'EAV Bus Line 6 (Line 176)', unit:'pp', price:2.2, cap:50, time:25, est:false, note:'15–18 min ride + wait (runs hourly / every 30–60 min, 05:35–23:00). Best for light bags, tough for 25 people at once.' }
   ]},
   { id:'pompeii', icon:'🏛️', title:'Naples port ↔ Pompeii (Sat 25)', uses:2, when:'Outbound and return on the Pompeii day.', opts:[
     { id:'train', name:'Metro + Circumvesuviana train', unit:'pp', price:5.7, cap:50, time:65, est:false, note:'~€1.70 metro + ~€4 train. The cheapest option, but trains are crowded and pickpocket-prone.' },
@@ -705,13 +734,14 @@ createApp({
 
 Hello,
 
-We are a group of ${groupSize.value} staying at a private villa on Ischia from Wednesday Sept 22 to Monday Sept 27, 2027, and would like a quote for the following (please include vehicle size, luggage allowance, wait time, deposit and cancellation terms):
+We are a group of ${groupSize.value} staying at a private villa in Fiaiano (Barano d'Ischia, near Pineta di Fiaiano / Ischia Adventure Park) from Wednesday Sept 22 to Monday Sept 27, 2027, and would like a quote for the following (please include vehicle size, luggage allowance, wait time, deposit and cancellation terms):
 
-1) Wed Sept 22: Naples airport (NAP) → Naples ferry port (Molo Beverello), then Ischia Porto → villa
-2) Fri Sept 24: villa wedding, shuttles for guests if needed (late return after ~23:00)
-3) Sat Sept 25: Naples port → Pompeii Scavi and return (about 6 hours on site)
-4) Sun Sept 26: Naples → Rome day trip and return (return before the last Ischia ferry)
-5) Mon Sept 27: villa → Ischia Porto, then Naples port → NAP
+1) Wed Sept 22: Naples airport (NAP) → Naples ferry port (Molo Beverello), then Ischia Porto → Fiaiano villa
+2) Thu Sept 23: Fiaiano villa → Forio port (sailing) → Citara or Maronti beach → Fiaiano villa
+3) Fri Sept 24: Fiaiano villa wedding, late-night shuttles if needed (after ~23:00)
+4) Sat Sept 25: Fiaiano villa ↔ Ischia Porto, plus Naples port ↔ Pompeii Scavi (~6 hours on site)
+5) Sun Sept 26: Fiaiano villa ↔ Ischia Porto, plus Naples ↔ Rome day trip (return before the last Ischia ferry)
+6) Mon Sept 27: Fiaiano villa → Ischia Porto, then Naples port → NAP
 
 Please quote per vehicle and in total, in euros, in English if possible. Thank you!`);
     const copyQuote = async () => {
@@ -753,7 +783,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     return { tab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
       groupSize, villaCost, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
-      serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
+      fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
 </script>
