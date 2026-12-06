@@ -7,8 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#0e7490" />
-<title>🍋 Ischia Escape — September 2027</title>
+<title>🍋 Ischia Escape — Hannah &amp; Noland · September 2027</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script>tailwind.config = { darkMode: 'class' };</script>
@@ -27,7 +30,18 @@
   .dark .chip.on { color:#04202a; }
   .verify { background:#fef3c7; color:#78350f; border:1px solid #f59e0b; border-radius:.5rem; padding:.1rem .45rem; font-size:.65rem; font-weight:800; }
   .dark .verify { background:#451a03; color:#fde68a; }
-  input[type=time], input[type=text], input[type=number] { background:transparent; border:1px solid var(--border); border-radius:.6rem; padding:.35rem .5rem; color:var(--fg); }
+  input[type=time], input[type=text], input[type=number], input[type=email], input[type=tel], select, textarea { background:transparent; border:1px solid var(--border); border-radius:.65rem; padding:.45rem .65rem; color:var(--fg); }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  .serif-invite { font-family:'Playfair Display', Georgia, 'Times New Roman', serif; }
+  .invite-card { position:relative; overflow:hidden; border-radius:1.35rem; padding:1.15rem; border:1.5px solid rgba(217,119,6,.45);
+    background:linear-gradient(155deg, #fffdf7 0%, #f0fdfa 58%, #fef9c3 100%); box-shadow:0 12px 32px rgba(14,116,144,.12); }
+  .dark .invite-card { border-color:rgba(251,191,36,.42);
+    background:linear-gradient(155deg, #072733 0%, #0a2f3b 58%, #1d2619 100%); box-shadow:0 12px 32px rgba(0,0,0,.4); }
+  .invite-frame { border:1px solid rgba(217,119,6,.35); border-radius:1rem; padding:1.35rem 1.1rem; position:relative; }
+  .dark .invite-frame { border-color:rgba(251,191,36,.32); }
+  .rsvp-choice { border:1.5px solid var(--border); border-radius:.9rem; padding:.8rem .9rem; text-align:left; transition:all .15s ease; }
+  .rsvp-choice.yes { border-color:var(--accent); background:rgba(14,116,144,.12); }
+  .rsvp-choice.no { border-color:#d97706; background:rgba(245,158,11,.14); }
 
   /* bottom nav w/ iPhone safe area */
   .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:1px solid var(--border);
@@ -64,6 +78,7 @@
       </div>
     </div>
     <div class="flex gap-2 flex-shrink-0">
+      <button class="chip" :class="{on: tab==='rsvp'}" @click="goTab('rsvp')">💌 RSVP</button>
       <button class="chip" @click="dark=!dark; applyTheme(); save()">{{ dark ? '☀️' : '🌙' }}</button>
     </div>
   </header>
@@ -483,9 +498,194 @@
     </div>
   </section>
 
+  <!-- ================= INVITATION & RSVP ================= -->
+  <section data-tab="rsvp" v-if="tab==='rsvp'" class="space-y-4">
+    <!-- Elegant Coastal Wedding & Vacation Invitation Card -->
+    <div class="invite-card">
+      <div class="invite-frame text-center space-y-3">
+        <p class="text-base tracking-[.35em]" aria-hidden="true">🍋 ⛵ 🥂</p>
+        <p class="text-[11px] font-black uppercase tracking-[.22em] accent">You Are Warmly Invited to Celebrate</p>
+        <h2 class="serif-invite text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          Hannah <span class="italic font-semibold accent">&amp;</span> Noland
+        </h2>
+        <p class="serif-invite italic text-base sm:text-lg muted">
+          Five sun-soaked nights on the Island of Ischia, Italy
+        </p>
+
+        <div class="mx-auto max-w-md text-xs sm:text-sm leading-relaxed space-y-2 pt-1">
+          <p>
+            Pack your sunglasses, your sense of adventure, and your dancing shoes! We have reserved a private hillside villa nestled in the pine forests of <b>Fiaiano, Ischia</b>, and we would love nothing more than to share this unforgettable Italian getaway — and our intimate villa wedding — with our favorite people.
+          </p>
+          <p class="muted">
+            Spend your days sailing the Bay of Naples, soaking in volcanic thermal gardens, exploring ancient Pompeii and Rome, and raising a glass of limoncello with us on Friday afternoon.
+          </p>
+        </div>
+
+        <!-- Invitation Key Details Grid -->
+        <div class="grid grid-cols-2 gap-2 text-left text-xs pt-2 max-w-lg mx-auto">
+          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
+            <p class="text-[10px] font-black uppercase tracking-wider muted">📅 Trip Dates</p>
+            <p class="font-extrabold">Sept 22 – 27, 2027</p>
+            <p class="text-[11px] muted">5 nights (fly out Tue Sept 21)</p>
+          </div>
+          <div class="rounded-xl p-2.5" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35)">
+            <p class="text-[10px] font-black uppercase tracking-wider muted">💍 Villa Wedding</p>
+            <p class="font-extrabold">Friday, Sept 24, 2027</p>
+            <p class="text-[11px] muted">Early afternoon at the villa</p>
+          </div>
+          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
+            <p class="text-[10px] font-black uppercase tracking-wider muted">🏡 Location</p>
+            <p class="font-extrabold">Pineta di Fiaiano, Ischia</p>
+            <p class="text-[11px] muted">15 min from Ischia Porto</p>
+          </div>
+          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
+            <p class="text-[10px] font-black uppercase tracking-wider muted">💶 Villa Share</p>
+            <p class="font-extrabold">~€{{ Math.round(villaCost / Math.max(1, groupSize)) }} / person</p>
+            <p class="text-[11px] muted">€{{ (villaCost / Math.max(1, groupSize) / 5).toFixed(0) }}/night · {{ groupSize }} guests</p>
+          </div>
+        </div>
+
+        <!-- RSVP By Badge & Share Link -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+          <span class="verify text-xs px-3 py-1">✉️ Kindly RSVP by March 1, 2027</span>
+          <button type="button" class="chip" @click="copyInviteLink()">{{ inviteLinkCopied ? '✅ Invite link copied!' : '🔗 Copy direct RSVP link' }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation Card after RSVP Submitted -->
+    <div v-if="rsvpStatus === 'sent' && !rsvpEditing" class="card motif-card p-5 space-y-3 text-center" data-motif="🥂" style="border-color:var(--accent)">
+      <p class="text-3xl">{{ rsvp.attending === 'yes' ? '🥂' : '💌' }}</p>
+      <h3 class="serif-invite text-2xl font-extrabold">
+        {{ rsvp.attending === 'yes' ? 'Ci vediamo a Ischia, ' + rsvp.name + '!' : 'Thank you for letting us know, ' + rsvp.name }}
+      </h3>
+      <p class="text-xs sm:text-sm muted max-w-md mx-auto">
+        {{ rsvp.attending === 'yes'
+          ? 'Your RSVP has been emailed to Hannah & Noland. We are thrilled to celebrate with you in Italy!'
+          : 'Your response has been emailed to Hannah & Noland. We will miss you in Ischia and raise a glass to you!' }}
+      </p>
+      <div class="rounded-xl p-3 text-left text-xs space-y-1 max-w-md mx-auto" style="background:rgba(14,116,144,.08)">
+        <p><b>Status:</b> {{ rsvp.attending === 'yes' ? 'Joyfully Attending (' + rsvp.partyCount + ' guest' + (rsvp.partyCount > 1 ? 's' : '') + ')' : 'Unable to Attend' }}</p>
+        <p v-if="rsvp.attending === 'yes' && rsvp.guestNames"><b>Party names:</b> {{ rsvp.guestNames }}</p>
+        <p v-if="rsvp.attending === 'yes'"><b>Flights:</b> {{ rsvp.flightPlan }}</p>
+        <p v-if="rsvp.attending === 'yes' && rsvp.activities.length"><b>Activities:</b> {{ rsvp.activities.join(', ') }}</p>
+        <p v-if="rsvp.dietary"><b>Dietary notes:</b> {{ rsvp.dietary }}</p>
+      </div>
+      <div class="flex items-center justify-center gap-2 flex-wrap pt-1">
+        <button type="button" class="btn px-4 py-2 text-xs" @click="goTab('plan')">🗓️ Explore the Trip Plan</button>
+        <button type="button" class="chip" @click="rsvpEditing = true">✏️ Edit / Update RSVP</button>
+      </div>
+    </div>
+
+    <!-- RSVP Form -->
+    <form v-else @submit.prevent="submitRsvp()" class="card motif-card p-4 sm:p-5 space-y-4" data-motif="🍋">
+      <div class="flex items-start justify-between gap-2 flex-wrap">
+        <div>
+          <h3 class="font-black text-lg">💌 Trip &amp; Wedding RSVP</h3>
+          <p class="text-xs muted">For invited members of Hannah &amp; Noland's Ischia trip. Submitting emails your response directly to us.</p>
+        </div>
+        <span class="chip">Due Mar 1, 2027</span>
+      </div>
+
+      <!-- Attending Choice -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-black uppercase tracking-wider muted">Will you be joining us in Ischia?</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" class="rsvp-choice" :class="{yes: rsvp.attending==='yes'}" @click="rsvp.attending='yes'">
+            <p class="font-black text-sm">🥂 Joyfully Accepts</p>
+            <p class="text-[11px] muted">Count me in for Ischia (Sept 22–27, 2027)!</p>
+          </button>
+          <button type="button" class="rsvp-choice" :class="{no: rsvp.attending==='no'}" @click="rsvp.attending='no'">
+            <p class="font-black text-sm">💌 Regretfully Declines</p>
+            <p class="text-[11px] muted">Can't make Italy — celebrating from afar</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Guest Contact Fields -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label class="text-xs font-bold">Full Name <span class="accent">*</span></label>
+          <input type="text" required v-model.trim="rsvp.name" placeholder="Your full name" class="w-full text-sm" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-bold">Email Address <span class="accent">*</span></label>
+          <input type="email" required v-model.trim="rsvp.email" placeholder="you@email.com" class="w-full text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label class="text-xs font-bold">Phone / WhatsApp <span class="muted font-normal">(for island shuttle group)</span></label>
+          <input type="tel" v-model.trim="rsvp.phone" placeholder="(317) 555-0199" class="w-full text-sm" />
+        </div>
+        <div v-if="rsvp.attending==='yes'" class="space-y-1">
+          <label class="text-xs font-bold">Total People in Your Party</label>
+          <select v-model.number="rsvp.partyCount" class="w-full text-sm">
+            <option v-for="n in [1,2,3,4,5,6]" :key="n" :value="n" style="color:#0f172a">{{ n }} {{ n===1 ? 'person (just me)' : 'people' }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div v-if="rsvp.attending==='yes' && rsvp.partyCount > 1" class="space-y-1">
+        <label class="text-xs font-bold">Names of Other Guests in Your Party</label>
+        <input type="text" v-model.trim="rsvp.guestNames" placeholder="e.g., Alex Smith, Jordan Smith" class="w-full text-sm" />
+      </div>
+
+      <!-- Attending-Only Trip Preferences -->
+      <template v-if="rsvp.attending==='yes'">
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold">✈️ Flight Preference</label>
+          <div class="flex flex-col gap-1.5">
+            <label v-for="fp in rsvpFlightOptions" :key="fp" class="flex items-center gap-2 text-xs rounded-lg p-2 cursor-pointer" style="border:1px solid var(--border)">
+              <input type="radio" name="flightPlan" :value="fp" v-model="rsvp.flightPlan" />
+              <span>{{ fp }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold">🎯 Which trip activities are you excited for? <span class="muted font-normal">(helps us book group rates!)</span></label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" v-for="act in rsvpActivityOptions" :key="act" class="chip" :class="{on: rsvp.activities.includes(act)}" @click="toggleRsvpActivity(act)">
+              {{ rsvp.activities.includes(act) ? '✓ ' : '' }}{{ act }}
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold">🍽️ Dietary Restrictions or Allergies</label>
+          <input type="text" v-model.trim="rsvp.dietary" placeholder="None, Vegetarian, Gluten-free, Nut allergy..." class="w-full text-sm" />
+        </div>
+      </template>
+
+      <div class="space-y-1">
+        <label class="text-xs font-bold">🎶 Note or Song Request for Hannah &amp; Noland</label>
+        <textarea rows="3" v-model.trim="rsvp.note" placeholder="Share a wish, a question, or a song that will get you on the villa dance floor!" class="w-full text-sm"></textarea>
+      </div>
+
+      <!-- Error / Offline Fallback Banner -->
+      <div v-if="rsvpStatus === 'error'" class="rounded-xl p-3 text-xs space-y-2" style="background:rgba(245,158,11,.16);border:1px solid #f59e0b">
+        <p class="font-black">⚠️ {{ rsvpError }}</p>
+        <p>No worries — you can send your RSVP directly using your email app or copy it below:</p>
+        <div class="flex flex-wrap gap-2">
+          <a :href="rsvpMailtoHref" class="btn px-3 py-1.5 text-xs inline-block">📧 Open Pre-filled Email</a>
+          <button type="button" class="chip" @click="copyRsvpSummary()">{{ rsvpCopied ? '✅ Copied!' : '📋 Copy RSVP text' }}</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+        <button type="submit" class="btn px-5 py-2.5 text-sm w-full sm:w-auto" :disabled="rsvpStatus === 'sending'">
+          {{ rsvpStatus === 'sending' ? '⏳ Sending RSVP...' : '💌 Send RSVP to Hannah & Noland' }}
+        </button>
+        <p class="text-[11px] muted">Notifications delivered to <b>{{ rsvpNotifyEmail }}</b></p>
+      </div>
+    </form>
+  </section>
+
   <!-- Bottom nav -->
   <nav class="bottom-nav">
-    <button v-for="n in navs" :key="n.id" :class="{on: tab===n.id}" @click="tab=n.id; window.scrollTo(0,0)"><span class="e">{{ n.e }}</span>{{ n.t }}</button>
+    <button v-for="n in navs" :key="n.id" :class="{on: tab===n.id}" @click="goTab(n.id)"><span class="e">{{ n.e }}</span>{{ n.t }}</button>
   </nav>
 </div>
 
@@ -826,11 +1026,41 @@ const quoteChecks = [
   'Share the final plan with all guests (meeting point + last-ferry cutoff)'
 ];
 
+/* ---------- RSVP email notification config ---------- */
+// Swap this to your live inbox anytime; FormSubmit sends a 1-click activation email on the very first test RSVP.
+const RSVP_NOTIFY_EMAIL = 'example@example.com';
+const rsvpFlightOptions = [
+  '✈️ Flying from Indianapolis (IND) with the 25-person group block',
+  '🗺️ Arranging my own flights into Naples (NAP)',
+  '🤔 Not sure yet — keep me updated on group flight pricing'
+];
+const rsvpActivityOptions = [
+  '⛵ Beginner Sailing (Thu)',
+  '♨️ Citara Beach & Poseidon Thermal Park (Thu)',
+  '🏛️ Pompeii Day Trip (Sat)',
+  '🏺 Rome Day Trip (Sun)',
+  '🌲 Indiana Park Adventure Ropes'
+];
+
 /* ---------- app ---------- */
 createApp({
   setup() {
     const saved = JSON.parse(localStorage.getItem('ischia2027') || '{}');
-    const tab = ref('plan');
+    const validTabs = ['plan','move','opt','sail','beach','wedding','eat','pack','rsvp'];
+    const readRouteTab = () => {
+      const q = new URLSearchParams(window.location.search).get('page');
+      const h = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
+      if (validTabs.includes(h)) return h;
+      if (q && validTabs.includes(q.toLowerCase())) return q.toLowerCase();
+      return 'plan';
+    };
+    const tab = ref(readRouteTab());
+    const goTab = id => {
+      tab.value = id;
+      if (window.location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', () => { tab.value = readRouteTab(); });
     const dayIdx = ref(0);
     const dark = ref(saved.dark ?? window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
     const starts = reactive(Object.assign(Object.fromEntries(days.map(d => [d.id, d.defaultStart])), saved.starts || {}));
@@ -928,6 +1158,95 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
       }
       copied.value = true; setTimeout(() => { copied.value = false; }, 2000);
     };
+
+    /* ---------- RSVP state & FormSubmit email notification ---------- */
+    const savedRsvp = JSON.parse(localStorage.getItem('ischia2027_rsvp') || 'null');
+    const rsvp = reactive(Object.assign({
+      attending: 'yes', name: '', email: '', phone: '', partyCount: 1, guestNames: '',
+      flightPlan: rsvpFlightOptions[0],
+      activities: ['⛵ Beginner Sailing (Thu)', '🏛️ Pompeii Day Trip (Sat)', '🏺 Rome Day Trip (Sun)'],
+      dietary: '', note: ''
+    }, savedRsvp || {}));
+    const rsvpStatus = ref(savedRsvp ? 'sent' : 'idle'); // 'idle' | 'sending' | 'sent' | 'error'
+    const rsvpEditing = ref(false);
+    const rsvpError = ref('');
+    const rsvpCopied = ref(false);
+    const inviteLinkCopied = ref(false);
+    const rsvpNotifyEmail = RSVP_NOTIFY_EMAIL;
+
+    const toggleRsvpActivity = act => {
+      const idx = rsvp.activities.indexOf(act);
+      if (idx >= 0) rsvp.activities.splice(idx, 1);
+      else rsvp.activities.push(act);
+    };
+    const rsvpSummaryText = computed(() => [
+      `Hannah & Noland — Ischia 2027 RSVP`,
+      `Response: ${rsvp.attending === 'yes' ? 'JOYFULLY ACCEPTS' : 'REGRETFULLY DECLINES'}`,
+      `Name: ${rsvp.name}`,
+      `Email: ${rsvp.email}`,
+      rsvp.phone ? `Phone / WhatsApp: ${rsvp.phone}` : null,
+      rsvp.attending === 'yes' ? `Party Size: ${rsvp.partyCount}` : null,
+      (rsvp.attending === 'yes' && rsvp.guestNames) ? `Other Guests: ${rsvp.guestNames}` : null,
+      rsvp.attending === 'yes' ? `Flights: ${rsvp.flightPlan}` : null,
+      (rsvp.attending === 'yes' && rsvp.activities.length) ? `Interested Activities: ${rsvp.activities.join(', ')}` : null,
+      rsvp.dietary ? `Dietary Restrictions: ${rsvp.dietary}` : null,
+      rsvp.note ? `Note / Song Request: ${rsvp.note}` : null
+    ].filter(Boolean).join('\n'));
+    const rsvpMailtoHref = computed(() => {
+      const subj = `Ischia 2027 RSVP: ${rsvp.name || 'Guest'} (${rsvp.attending === 'yes' ? 'YES · ' + rsvp.partyCount : 'NO'})`;
+      return `mailto:${RSVP_NOTIFY_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(rsvpSummaryText.value)}`;
+    });
+    const copyTextFallback = async text => {
+      try { await navigator.clipboard.writeText(text); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+    };
+    const copyRsvpSummary = async () => { await copyTextFallback(rsvpSummaryText.value); rsvpCopied.value = true; setTimeout(() => { rsvpCopied.value = false; }, 2000); };
+    const copyInviteLink = async () => {
+      const url = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname + '#rsvp'
+        : 'https://nolanshirley.github.io/ischia-italy-2027/#rsvp';
+      await copyTextFallback(url);
+      inviteLinkCopied.value = true; setTimeout(() => { inviteLinkCopied.value = false; }, 2200);
+    };
+    const submitRsvp = async () => {
+      if (!rsvp.name || !rsvp.email) return;
+      rsvpStatus.value = 'sending';
+      rsvpError.value = '';
+      const payload = {
+        _subject: `🍋 Ischia 2027 RSVP: ${rsvp.name} (${rsvp.attending === 'yes' ? 'YES · ' + rsvp.partyCount + ' guest' + (rsvp.partyCount > 1 ? 's' : '') : 'NO'})`,
+        _replyto: rsvp.email,
+        _template: 'table',
+        _captcha: 'false',
+        Response: rsvp.attending === 'yes' ? 'Joyfully Accepts' : 'Regretfully Declines',
+        Name: rsvp.name,
+        Email: rsvp.email,
+        Phone_WhatsApp: rsvp.phone || 'Not provided',
+        Party_Size: rsvp.attending === 'yes' ? String(rsvp.partyCount) : '0',
+        Additional_Guests: (rsvp.attending === 'yes' && rsvp.guestNames) ? rsvp.guestNames : 'None',
+        Flight_Plan: rsvp.attending === 'yes' ? rsvp.flightPlan : 'N/A',
+        Activities: (rsvp.attending === 'yes' && rsvp.activities.length) ? rsvp.activities.join(', ') : 'None selected',
+        Dietary_Notes: rsvp.dietary || 'None',
+        Message_or_Song: rsvp.note || 'None'
+      };
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(RSVP_NOTIFY_EMAIL)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Could not reach the email notification service.');
+        }
+        localStorage.setItem('ischia2027_rsvp', JSON.stringify({ ...rsvp }));
+        rsvpStatus.value = 'sent';
+        rsvpEditing.value = false;
+      } catch (err) {
+        rsvpStatus.value = 'error';
+        rsvpError.value = err.message || 'Email notification could not be sent right now.';
+      }
+    };
     const applyTheme = () => document.documentElement.classList.toggle('dark', dark.value);
     applyTheme();
 
@@ -954,13 +1273,14 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     const doneCount = (prefix, arr) => arr.filter(x => checks[prefix + x]).length;
 
     const navs = [
-      { id:'plan', e:'🗓️', t:'Plan' }, { id:'move', e:'🚦', t:'Transport' }, { id:'opt', e:'🧮', t:'Optimize' }, { id:'sail', e:'⛵', t:'Sailing' },
-      { id:'beach', e:'🏖️', t:'Beaches' }, { id:'wedding', e:'💍', t:'Wedding' }, { id:'eat', e:'🍝', t:'Eat+Soak' }, { id:'pack', e:'🎒', t:'Pack' }
+      { id:'rsvp', e:'💌', t:'RSVP' }, { id:'plan', e:'🗓️', t:'Plan' }, { id:'move', e:'🚦', t:'Transport' }, { id:'opt', e:'🧮', t:'Optimize' },
+      { id:'sail', e:'⛵', t:'Sailing' }, { id:'beach', e:'🏖️', t:'Beaches' }, { id:'wedding', e:'💍', t:'Wedding' }, { id:'eat', e:'🍝', t:'Eat+Soak' }, { id:'pack', e:'🎒', t:'Pack' }
     ];
 
-    return { tab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
+    return { tab, goTab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
       groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
+      rsvp, rsvpStatus, rsvpEditing, rsvpError, rsvpCopied, inviteLinkCopied, rsvpNotifyEmail, rsvpFlightOptions, rsvpActivityOptions, rsvpMailtoHref, toggleRsvpActivity, submitRsvp, copyRsvpSummary, copyInviteLink,
       groupRates, fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
