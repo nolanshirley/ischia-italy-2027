@@ -1042,7 +1042,7 @@ const quoteChecks = [
 /* ---------- RSVP email notification config (Google Apps Script) ---------- */
 // Deploy rsvp-email-script.gs at https://script.google.com and paste the /exec Web App URL below:
 const RSVP_NOTIFY_EMAIL = 'hfitzger@cbu.edu';
-const RSVP_APPS_SCRIPT_URL = '';
+const RSVP_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzdvrJMsjfug1oy6rCRFkDGhdMRvVI_TEEop9XUHEy2hr_5p4S9DlUE8rq9ueOXIhJF/exec';
 const rsvpFlightOptions = [
   '✈️ Flying from Indianapolis (IND) with the 25-person group block',
   '🗺️ Arranging my own flights into Naples (NAP)',
@@ -1280,6 +1280,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
         // text/plain avoids CORS preflight OPTIONS requests, which Google Apps Script Web Apps do not handle
         const res = await fetch(RSVP_APPS_SCRIPT_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
           signal: rsvpAbort.signal
