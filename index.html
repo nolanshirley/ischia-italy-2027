@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0e7490" />
+<title>🍋 Ischia Escape — September 2027</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>tailwind.config = { darkMode: 'class' };</script>
+<style>
+  :root { --bg:#f0fdfa; --card:#ffffff; --fg:#0f172a; --muted:#475569; --border:#99f6e4; --accent:#0e7490; --accent2:#f59e0b; }
+  .dark { --bg:#04202a; --card:#0a2f3b; --fg:#ecfeff; --muted:#a5d8e4; --border:#155e75; --accent:#22d3ee; --accent2:#fbbf24; }
+  html,body { background:var(--bg); color:var(--fg); -webkit-text-size-adjust:100%; }
+  body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:1rem; }
+  .muted { color:var(--muted); }
+  .accent { color:var(--accent); }
+  .btn { background:var(--accent); color:#fff; border-radius:.75rem; font-weight:800; }
+  .dark .btn { color:#04202a; }
+  .chip { border:1px solid var(--border); border-radius:999px; padding:.25rem .7rem; font-size:.75rem; font-weight:700; }
+  .chip.on { background:var(--accent); color:#fff; border-color:transparent; }
+  .dark .chip.on { color:#04202a; }
+  .verify { background:#fef3c7; color:#78350f; border:1px solid #f59e0b; border-radius:.5rem; padding:.1rem .45rem; font-size:.65rem; font-weight:800; }
+  .dark .verify { background:#451a03; color:#fde68a; }
+  input[type=time], input[type=text] { background:transparent; border:1px solid var(--border); border-radius:.6rem; padding:.35rem .5rem; color:var(--fg); }
+
+  /* bottom nav w/ iPhone safe area */
+  .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom, 0px); display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .bottom-nav button { flex:1 0 auto; min-width:72px; min-height:58px; font-size:.65rem; font-weight:800; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .bottom-nav button.on { color:var(--accent); }
+  .bottom-nav button span.e { font-size:1.2rem; }
+
+  /* floating Italy ambience (iOS-safe: prefixed, composited, never display:none) */
+  .float-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:25; -webkit-transform:translate3d(0,0,0); transform:translate3d(0,0,0); }
+  .float-item { position:absolute; pointer-events:auto; cursor:pointer; background:transparent; border:0; padding:0; line-height:1; font-size:1.25rem;
+    -webkit-tap-highlight-color:transparent; will-change:transform,opacity; -webkit-backface-visibility:hidden; backface-visibility:hidden; }
+  .rise { bottom:-40px; -webkit-animation:rise linear infinite; animation:rise linear infinite; }
+  .sail { bottom:calc(76px + env(safe-area-inset-bottom,0px)); -webkit-animation:sail linear infinite; animation:sail linear infinite; }
+  @-webkit-keyframes rise { 0%{-webkit-transform:translateY(0) rotate(0);opacity:0} 15%{opacity:.8} 50%{-webkit-transform:translateY(-55vh) translateX(14px) rotate(8deg);opacity:.7} 85%{opacity:.8} 100%{-webkit-transform:translateY(-110vh) translateX(-10px) rotate(-6deg);opacity:0} }
+  @keyframes rise { 0%{transform:translateY(0) rotate(0);opacity:0} 15%{opacity:.8} 50%{transform:translateY(-55vh) translateX(14px) rotate(8deg);opacity:.7} 85%{opacity:.8} 100%{transform:translateY(-110vh) translateX(-10px) rotate(-6deg);opacity:0} }
+  @-webkit-keyframes sail { 0%{left:-40px;-webkit-transform:rotate(-4deg);opacity:0} 10%{opacity:.85} 50%{-webkit-transform:translateY(-6px) rotate(4deg)} 90%{opacity:.85} 100%{left:calc(100vw + 40px);-webkit-transform:rotate(-4deg);opacity:0} }
+  @keyframes sail { 0%{left:-40px;transform:rotate(-4deg);opacity:0} 10%{opacity:.85} 50%{transform:translateY(-6px) rotate(4deg)} 90%{opacity:.85} 100%{left:calc(100vw + 40px);transform:rotate(-4deg);opacity:0} }
+  .popped { -webkit-animation:pop .3s ease-out forwards !important; animation:pop .3s ease-out forwards !important; pointer-events:none; }
+  @-webkit-keyframes pop { to { -webkit-transform:scale(0); opacity:0 } }
+  @keyframes pop { to { transform:scale(0); opacity:0 } }
+  @media (prefers-reduced-motion: reduce) { .rise, .sail { -webkit-animation-duration:45s !important; animation-duration:45s !important; opacity:.4; } }
+
+  .toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom,0px)); -webkit-transform:translateX(-50%); transform:translateX(-50%); z-index:9999; background:var(--accent); color:#fff; padding:.5rem 1rem; border-radius:999px; font-weight:800; font-size:.8rem; }
+  .dark .toast { color:#04202a; }
+  .leg { border-left:3px solid var(--accent); }
+  details > summary { cursor:pointer; list-style:none; }
+  details > summary::-webkit-details-marker { display:none; }
+</style>
+</head>
+<body>
+<div id="app" class="max-w-3xl mx-auto px-4 pt-4">
+
+  <!-- floating Italy ambience -->
+  <div v-if="ambient" class="float-layer" aria-hidden="false">
+    <template v-for="f in floaters" :key="f.id">
+      <button v-if="!f.popped" class="float-item" :class="[f.kind, f.cls]" :style="f.style" @click.stop="pop(f)" aria-label="Pop floating icon">{{ f.icon }}</button>
+    </template>
+  </div>
+  <div v-if="toast" class="toast">{{ toast }}</div>
+
+  <!-- Header -->
+  <header class="flex items-start justify-between gap-3 mb-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight">🍋 Ischia Escape</h1>
+      <p class="muted text-sm">Sept 22–27, 2027 · Private villa · Isola d'Ischia, Bay of Naples</p>
+      <p class="text-xs font-bold accent mt-1" v-if="daysLeft > 0">⏳ {{ daysLeft }} days to go</p>
+      <p class="text-xs font-bold accent mt-1" v-else>🎉 It's trip time!</p>
+    </div>
+    <div class="flex gap-2 flex-shrink-0">
+      <button class="chip" :class="{on: ambient}" @click="ambient=!ambient; save()" title="Floating lemons, spritz and sailboats">🍹 Fun</button>
+      <button class="chip" @click="dark=!dark; applyTheme(); save()">{{ dark ? '☀️' : '🌙' }}</button>
+    </div>
+  </header>
+
+  <!-- ================= ITINERARY ================= -->
+  <section v-if="tab==='plan'" class="space-y-4">
+    <div class="flex gap-2 overflow-x-auto pb-1" style="-webkit-overflow-scrolling:touch">
+      <button v-for="(d,i) in days" :key="d.id" class="chip whitespace-nowrap" :class="{on: dayIdx===i}" @click="dayIdx=i">{{ d.emoji }} {{ d.short }}</button>
+    </div>
+
+    <div class="card p-4 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-xs font-black uppercase tracking-wider muted">{{ day.date }}</p>
+          <h2 class="text-xl font-black">{{ day.emoji }} {{ day.title }}</h2>
+        </div>
+        <span class="chip">{{ totalHours(day) }}</span>
+      </div>
+      <p class="text-sm">{{ day.summary }}</p>
+
+      <div v-if="day.legs.length" class="space-y-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-xs font-bold muted">{{ day.startLabel }}</label>
+          <input type="time" v-model="starts[day.id]" @change="save()" />
+          <span class="verify">Edit the time. Everything below recalculates.</span>
+        </div>
+
+        <ol class="space-y-2">
+          <li v-for="(l,i) in schedule(day)" :key="i" class="leg pl-3 py-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="font-extrabold text-sm">{{ l.icon }} {{ l.label }}</p>
+              <p class="text-xs font-black accent whitespace-nowrap">{{ l.from }} → {{ l.to }}</p>
+            </div>
+            <p class="text-xs muted">
+              {{ l.mins }} min<span v-if="l.cost"> · {{ l.cost }}</span>
+              <span v-if="l.verify" class="verify ml-1">verify schedule</span>
+            </p>
+            <p v-if="l.note" class="text-xs mt-0.5">{{ l.note }}</p>
+          </li>
+        </ol>
+        <p class="text-xs muted">🏁 Final arrival: <b>{{ finalTime(day) }}</b> · {{ day.endNote }}</p>
+      </div>
+
+      <div v-if="day.tips && day.tips.length" class="rounded-xl p-3 text-xs space-y-1" style="background:rgba(14,116,144,.08)">
+        <p class="font-black">💡 Tips for this day</p>
+        <p v-for="t in day.tips" :key="t">• {{ t }}</p>
+      </div>
+      <div v-if="day.id==='wedding'" class="text-xs">
+        <button class="btn px-3 py-2" @click="tab='wedding'">💍 Open wedding planner →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANSPORT ================= -->
+  <section v-if="tab==='move'" class="space-y-4">
+    <div class="card p-4">
+      <h2 class="text-xl font-black">🚦 Getting around cheat sheet</h2>
+      <p class="text-xs muted">Prices are ballpark from published fares. Timetables change by season, so confirm on the operator apps ~2 weeks before.</p>
+    </div>
+    <div v-for="m in transport" :key="m.name" class="card p-4 space-y-1">
+      <h3 class="font-black">{{ m.icon }} {{ m.name }}</h3>
+      <p class="text-xs"><b>Route:</b> {{ m.route }}</p>
+      <p class="text-xs"><b>Time:</b> {{ m.time }} · <b>Cost:</b> {{ m.cost }}</p>
+      <p class="text-xs muted">{{ m.note }}</p>
+    </div>
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">👥 Moving 10–30 people</h3>
+      <p class="text-xs" v-for="t in groupTips" :key="t">• {{ t }}</p>
+    </div>
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">🧳 Luggage and ferries</h3>
+      <p class="text-xs" v-for="t in luggageTips" :key="t">• {{ t }}</p>
+    </div>
+  </section>
+
+  <!-- ================= SAILING ================= -->
+  <section v-if="tab==='sail'" class="space-y-4">
+    <div class="card p-4">
+      <h2 class="text-xl font-black">⛵ Beginner sailing</h2>
+      <p class="text-xs muted">Sept is a great month: warm water (~24–25 °C) and steady, moderate breezes. Mornings are usually calmest. Confirm English instruction and group capacity directly.</p>
+    </div>
+    <div v-for="s in sailing" :key="s.name" class="card p-4 space-y-1">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-black">{{ s.name }}</h3>
+        <span class="chip">{{ s.type }}</span>
+      </div>
+      <p class="text-xs">{{ s.what }}</p>
+      <p class="text-xs"><b>Where:</b> {{ s.where }}</p>
+      <p class="text-xs muted"><b>Good for:</b> {{ s.good }}</p>
+    </div>
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">📞 Ask every school before booking</h3>
+      <label v-for="q in sailQs" :key="q" class="flex items-start gap-2 text-xs">
+        <input type="checkbox" v-model="checks['sail:'+q]" @change="save()" class="mt-0.5" /> <span>{{ q }}</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- ================= BEACHES ================= -->
+  <section v-if="tab==='beach'" class="space-y-4">
+    <div class="card p-4">
+      <h2 class="text-xl font-black">🏖️ Beach guide</h2>
+      <p class="text-xs muted">Most beaches are sandy and volcanic, with lidos (loungers about €10–25 per person, plus umbrella). Public free sections exist, though they fill up in the afternoon.</p>
+    </div>
+    <div v-for="b in beaches" :key="b.name" class="card p-4 space-y-1">
+      <h3 class="font-black">{{ b.name }} <span class="text-xs muted">· {{ b.town }}</span></h3>
+      <p class="text-xs">{{ b.vibe }}</p>
+      <p class="text-xs"><b>Getting there:</b> {{ b.get }}</p>
+      <p class="text-xs muted"><b>Best for:</b> {{ b.best }}</p>
+    </div>
+  </section>
+
+  <!-- ================= WEDDING ================= -->
+  <section v-if="tab==='wedding'" class="space-y-4">
+    <div class="card p-4 space-y-2">
+      <h2 class="text-xl font-black">💍 Wedding at the villa</h2>
+      <div class="rounded-xl p-3 text-xs" style="background:rgba(245,158,11,.14)">
+        <p class="font-black mb-1">⚠️ Legal reality check</p>
+        <p>A ceremony at a private villa in Italy is generally <b>not legally binding</b>. Italian civil marriages are performed at a town hall (comune) or an approved venue, and foreign couples need paperwork (nulla osta / declaration, translations). Many couples do the <b>legal wedding at home</b> and hold a <b>symbolic ceremony at the villa</b>. Confirm with your planner and the local comune.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="text-xs font-bold muted">Ceremony time:</label>
+        <input type="time" v-model="ceremony" @change="save()" />
+        <span class="chip" :class="{on: weddingDay==='Sat Sep 25'}" @click="weddingDay='Sat Sep 25'; save()">Sat 25</span>
+        <span class="chip" :class="{on: weddingDay==='Fri Sep 24'}" @click="weddingDay='Fri Sep 24'; save()">Fri 24</span>
+        <span class="chip" :class="{on: weddingDay==='Sun Sep 26'}" @click="weddingDay='Sun Sep 26'; save()">Sun 26</span>
+      </div>
+      <p class="text-xs muted">Wedding day: <b>{{ weddingDay }}</b>. Ceremony time is a placeholder (early afternoon). Change it any time.</p>
+    </div>
+
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">🕰️ Day-of timeline</h3>
+      <div v-for="t in weddingTimeline" :key="t.label" class="flex items-baseline justify-between gap-2 text-xs border-b pb-1" style="border-color:var(--border)">
+        <span>{{ t.label }}</span><b class="accent whitespace-nowrap">{{ shift(ceremony, t.off) }}</b>
+      </div>
+    </div>
+
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">✅ Vendor and logistics checklist</h3>
+      <label v-for="c in weddingChecks" :key="c" class="flex items-start gap-2 text-xs">
+        <input type="checkbox" v-model="checks['wed:'+c]" @change="save()" class="mt-0.5" /> <span>{{ c }}</span>
+      </label>
+      <p class="text-xs muted">{{ doneCount('wed:', weddingChecks) }} / {{ weddingChecks.length }} done</p>
+    </div>
+  </section>
+
+  <!-- ================= EAT & SOAK ================= -->
+  <section v-if="tab==='eat'" class="space-y-4">
+    <div class="card p-4"><h2 class="text-xl font-black">🍝 Eat, soak and sunset</h2><p class="text-xs muted">Ischia is famous for its thermal springs and seafood. Reserve for large groups. Ask your villa host for the best local trattoria near you.</p></div>
+    <div v-for="e in eats" :key="e.name" class="card p-4 space-y-1">
+      <h3 class="font-black">{{ e.icon }} {{ e.name }}</h3>
+      <p class="text-xs">{{ e.text }}</p>
+      <p class="text-xs muted" v-if="e.tip">💡 {{ e.tip }}</p>
+    </div>
+  </section>
+
+  <!-- ================= PACK & PHRASES ================= -->
+  <section v-if="tab==='pack'" class="space-y-4">
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">🎒 Packing list</h3>
+      <label v-for="p in packing" :key="p" class="flex items-start gap-2 text-xs">
+        <input type="checkbox" v-model="checks['pack:'+p]" @change="save()" class="mt-0.5" /> <span>{{ p }}</span>
+      </label>
+      <p class="text-xs muted">{{ doneCount('pack:', packing) }} / {{ packing.length }} packed</p>
+    </div>
+    <div class="card p-4 space-y-1">
+      <h3 class="font-black">🌤️ Late September weather</h3>
+      <p class="text-xs">Typically highs of 24–27 °C, evenings 17–20 °C, sea ~24 °C. A few showers are possible, so pack a light rain layer. Pompeii and Rome can feel hotter.</p>
+    </div>
+    <div class="card p-4 space-y-1">
+      <h3 class="font-black">🗣️ Handy Italian</h3>
+      <p v-for="ph in phrases" :key="ph[0]" class="text-xs"><b>{{ ph[0] }}</b> · {{ ph[1] }}</p>
+    </div>
+    <div class="card p-4 space-y-1">
+      <h3 class="font-black">🆘 Essentials</h3>
+      <p class="text-xs">Emergency (EU): <b>112</b> · Ambulance: <b>118</b> · Ischia hospital: Ospedale Anna Rizzoli (Lacco Ameno). Save your villa address and host phone offline.</p>
+    </div>
+  </section>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button v-for="n in navs" :key="n.id" :class="{on: tab===n.id}" @click="tab=n.id; window.scrollTo(0,0)"><span class="e">{{ n.e }}</span>{{ n.t }}</button>
+  </nav>
+</div>
+
+<script>
+const { createApp, reactive, ref, computed } = Vue;
+
+/* ---------- helpers ---------- */
+const toMin = t => { const [h, m] = (t || '00:00').split(':').map(Number); return h * 60 + m; };
+const fmt = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+/* ---------- itinerary data ---------- */
+const days = [
+  { id:'d1', short:'Wed 22', emoji:'🛬', date:'Wednesday, Sept 22', title:'Arrive Naples → Ischia', startLabel:'Flight lands at NAP at:', defaultStart:'14:00',
+    summary:'Land at Naples (NAP), take a taxi to the port, hop a hydrofoil to Ischia and settle in at the villa. Keep dinner simple tonight.',
+    legs:[
+      { icon:'🛂', label:'Deplane, passport control and bags', mins:50, note:'Allow longer if the flight is full or has several passport lines.' },
+      { icon:'🚕', label:'Taxi NAP → Molo Beverello (ferry port)', mins:30, cost:'Fixed fare about €24 per taxi', note:'Say "tariffa predefinita" and use the official queue. A taxi seats 4, so a group of 10–30 needs several taxis or a pre-booked minibus. Alibus (about €5 each) also runs from the airport to the port area.' },
+      { icon:'⏳', label:'Buy tickets and board (buffer)', mins:35, note:'Buy online in advance if possible. Hydrofoils run roughly hourly in Sept.', verify:true },
+      { icon:'⛴️', label:'Hydrofoil Naples (Molo Beverello) → Ischia Porto', mins:55, cost:'About €22–25 per person', note:'Operators: Alilauro, SNAV (about 50–65 min depending on the Ischia port).', verify:true },
+      { icon:'🚐', label:'Ischia Porto → villa', mins:30, cost:'Taxi or minibus ~€20–40 each way (confirm with host)', note:'Ischia taxis and "micro-taxis" are plentiful. Ask the villa host to pre-book a minibus for the group and luggage.' }
+    ],
+    endNote:'Welcome dinner at the villa. Ask your host to arrange a chef or take-away.',
+    tips:['Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','If your flight is late, the last Naples → Ischia sailings can be around 20:00–21:00 in Sept. Have a backup (Pozzuoli slow ferry or private boat).'] },
+
+  { id:'d2', short:'Thu 23', emoji:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave the villa at:', defaultStart:'08:30',
+    summary:'Morning sailing lesson while the wind is gentle, a long seaside lunch, then sand and sea in the afternoon.',
+    legs:[
+      { icon:'🚕', label:'Villa → sailing school (e.g., Forio port)', mins:25, cost:'Taxi ~€20–35 or CS bus ~€2', note:'Adjust for your villa location. Bus line CS (anti-clockwise) is fastest toward Forio.' },
+      { icon:'⛵', label:'Beginner sailing lesson / intro session', mins:180, note:'Most intro lessons are 2.5–3.5 hours. Book multiple boats if the group is large.' },
+      { icon:'🍝', label:'Lunch by the water', mins:75 },
+      { icon:'🚕', label:'Transfer to beach (Citara or Maronti)', mins:20, cost:'Taxi ~€15–25 or bus ~€2' },
+      { icon:'🏖️', label:'Beach, swim and spritz', mins:210, note:'Rent loungers at a lido (about €10–25 per person).' },
+      { icon:'🚕', label:'Beach → villa', mins:25, cost:'Taxi ~€20–30' }
+    ],
+    endNote:'Sunset aperitivo at the villa terrace.',
+    tips:['Book the school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.'] },
+
+  { id:'wedding', short:'Fri 24', emoji:'💍', date:'Friday, Sept 24', title:'Wedding at the villa (ceremony time TBD)', startLabel:'', defaultStart:'10:00',
+    summary:'Wedding day at the villa. The ceremony is planned for early afternoon (time still TBD, so adjust it in the Wedding tab). The timeline and vendor checklist are in the Wedding tab.',
+    legs:[], endNote:'', tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Arrange a late-night shuttle or taxis for guests staying elsewhere. Ischia taxis can be scarce after midnight.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
+
+  { id:'d3', short:'Sat 25', emoji:'🏛️', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave the villa at:', defaultStart:'06:45',
+    summary:'Early hydrofoil to Naples, a quick transfer to the Circumvesuviana train, then 3–4 hours at Pompeii before heading back.',
+    legs:[
+      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Minibus/taxi ~€20–40' },
+      { icon:'⏳', label:'Ticket/boarding buffer', mins:30, verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', verify:true },
+      { icon:'🚕', label:'Molo Beverello → Napoli Garibaldi (Circumvesuviana)', mins:25, cost:'Taxi ~€12–15 or metro Line 1 from Municipio ~€1.50–2', note:'Walking takes about 30 min. Metro Line 1 (Municipio → Garibaldi) is the easy option. Groups can use a minibus.' },
+      { icon:'🚆', label:'Circumvesuviana → Pompei Scavi–Villa dei Misteri', mins:40, cost:'~€3.50–4 pp', note:'Take the Sorrento line (not the Poggiomarino line). Trains run every ~30 min, so buy tickets at the station kiosks and validate them.', verify:true },
+      { icon:'🚶', label:'Walk to the Porta Marina entrance + security', mins:15 },
+      { icon:'🏛️', label:'Explore Pompeii (Forum, Lupanar, Villa dei Misteri, amphitheatre)', mins:210, cost:'Entry ~€22 pp (verify; timed tickets recommended)', note:'Book timed entry online. Guided tours for groups need advance booking. Bring water and a hat, as there is little shade.' },
+      { icon:'🍕', label:'Late lunch/refuel near the site', mins:50 },
+      { icon:'🚆', label:'Pompei Scavi → Napoli Garibaldi (Circumvesuviana)', mins:40, cost:'~€3.50–4', verify:true },
+      { icon:'🚕', label:'Garibaldi → Molo Beverello', mins:25, cost:'Taxi ~€12–15 or metro' },
+      { icon:'⏳', label:'Boarding buffer', mins:30, verify:true },
+      { icon:'⛴️', label:'Hydrofoil Naples → Ischia Porto', mins:55, cost:'~€22–25 pp', verify:true },
+      { icon:'🚐', label:'Ischia Porto → villa', mins:30, cost:'Minibus/taxi ~€20–40' }
+    ],
+    endNote:'Target: back at the villa for a late dinner. Check the last hydrofoil BEFORE you book your return slot.',
+    tips:['Ticket-check: Pompeii is typically open 09:00–19:00 (last entry about 17:30 in Sept).','Fast alternative for the whole group: a private minibus or driver from Ischia Porto ferry to Pompeii (~€250–400 for the day). Ask your villa host.','Pickpockets target the Circumvesuviana. Keep bags in front.'] },
+
+  { id:'d5', short:'Sun 26', emoji:'🏺', date:'Sunday, Sept 26', title:'Rome day trip', startLabel:'Leave the villa at:', defaultStart:'05:45',
+    summary:'A long but doable day: first hydrofoil, high-speed train to Rome, a classic highlights loop, then back to the island.',
+    legs:[
+      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Pre-booked minibus/taxi' },
+      { icon:'⏳', label:'Ticket/boarding buffer (first sailing)', mins:25, verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', note:'Confirm that an early-morning sailing exists for the date.', verify:true },
+      { icon:'🚇', label:'Molo Beverello → Napoli Centrale', mins:25, cost:'Metro Line 1 to Garibaldi ~€1.50–2 or taxi ~€12–15' },
+      { icon:'⏳', label:'Station buffer', mins:20 },
+      { icon:'🚄', label:'Frecciarossa/Italo Napoli Centrale → Roma Termini', mins:70, cost:'~€20–50 pp if booked early, more last-minute', note:'Book seats in advance on Trenitalia or Italo (reserved seating). Groups of 10+ can request group fares.', verify:true },
+      { icon:'🚇', label:'Termini → Colosseum (metro Line B)', mins:20, cost:'~€1.50' },
+      { icon:'🏛️', label:'Colosseum / Forum / Trevi / Pantheon loop', mins:360, cost:'Colosseum+Forum ~€18–24 (book timed entry)', note:'Sept 26 is the last Sunday of the month, so state museums and sites may be free or very crowded. Vatican Museums are open and free that day, with huge queues. Verify before planning.' },
+      { icon:'🍝', label:'Dinner in Rome', mins:75 },
+      { icon:'🚇', label:'Return to Termini', mins:20 },
+      { icon:'🚄', label:'Train Roma Termini → Napoli Centrale', mins:70, cost:'~€20–50 pp', verify:true },
+      { icon:'🚇', label:'Napoli Centrale → Molo Beverello', mins:25 },
+      { icon:'⛴️', label:'Last hydrofoil Naples → Ischia', mins:55, note:'⚠️ Last sailings can be around 20:00–21:00. If you miss it, you may need a private boat.', verify:true },
+      { icon:'🚐', label:'Ischia Porto → villa', mins:30 }
+    ],
+    endNote:'This is a ~16 hr day. Plan the return around the LAST ferry, not the last train.',
+    tips:['Safer option for the group: book the return train for a time that reaches Naples at least 90 minutes before the last Ischia hydrofoil.','Alternative: private driver Naples ↔ Rome (~2–2.5 hr each way) takes the train risk away for larger groups.','Skip the Vatican if time is tight. The classic loop (Colosseum, Forum, Trevi, Pantheon, Piazza Navona) is walkable.'] },
+
+  { id:'d6', short:'Mon 27', emoji:'🧳', date:'Monday, Sept 27', title:'Depart', startLabel:'Flight departs NAP at:', defaultStart:'14:00', reverse:true,
+    summary:'The schedule counts backwards from your flight time. Build in a generous buffer for the ferry, the port and the airport.',
+    legs:[
+      { icon:'🚐', label:'Villa → Ischia Porto', mins:30, cost:'Pre-booked minibus' },
+      { icon:'⏳', label:'Buffer + ticket check', mins:35, verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia → Naples', mins:55, cost:'~€22–25 pp', verify:true },
+      { icon:'🚕', label:'Molo Beverello → NAP', mins:30, cost:'Fixed fare ~€24 per taxi' },
+      { icon:'🛂', label:'Check-in + security (international)', mins:120 }
+    ],
+    endNote:'Buon viaggio! Times above are computed to arrive early for check-in.',
+    tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 on departure day unless you take the very first hydrofoil.'] }
+];
+
+/* ---------- transport cheat sheet ---------- */
+const transport = [
+  { icon:'⛴️', name:'Hydrofoil (aliscafo)', route:'Naples Molo Beverello ↔ Ischia Porto / Casamicciola (also Forio in summer)', time:'~50–65 min', cost:'~€22–25 one way', note:'Fastest option. Operators: Alilauro, SNAV. Seats can sell out in peak season. Book online and keep the QR codes offline.' },
+  { icon:'🛳️', name:'Slow ferry (traghetto)', route:'Naples Calata Porta di Massa or Pozzuoli ↔ Ischia Porto / Casamicciola', time:'~80–90 min (Pozzuoli is shorter)', cost:'Cheaper than a hydrofoil', note:'Takes cars and large luggage. A useful backup when hydrofoils are full or late.' },
+  { icon:'🚌', name:'EAV island buses', route:'Circular lines CS (anti-clockwise, fastest Porto → Forio) and CD (clockwise)', time:'Porto → Forio ~20–30 min', cost:'~€1.70–2.20 single · day pass ~€5.10 · 3-day ~€11', note:'Buy at tabacchi or kiosks and validate on board. Roughly every 15–20 min by day. Frequency drops late at night.' },
+  { icon:'🚕', name:'Taxi / micro-taxi', route:'Anywhere on Ischia', time:'10–35 min', cost:'~€15–40 depending on distance', note:'Agree the fare or ask for the meter before leaving. Pre-book for early morning and for airport-ferry transfers.' },
+  { icon:'🚐', name:'Private minibus / driver (NCC)', route:'Ischia Porto ↔ villa; Naples ↔ Pompeii/Rome', time:'Door to door', cost:'Quote per vehicle', note:'Best for 10–30 people. Ask the villa host for a trusted local driver.' },
+  { icon:'🚆', name:'Circumvesuviana', route:'Napoli Garibaldi ↔ Pompei Scavi–Villa dei Misteri (Sorrento line)', time:'~35–40 min', cost:'~€3.50–4', note:'Frequent, old rolling stock. Watch your bags. The tourist "Campania Express" is faster but costs ~€15.' },
+  { icon:'🚄', name:'High-speed train', route:'Napoli Centrale ↔ Roma Termini (Frecciarossa, Italo)', time:'~70 min', cost:'~€20–50 booked early', note:'Reserved seating. Book 2–3 months out for the best fares.' },
+  { icon:'🚇', name:'Naples metro Line 1', route:'Municipio (next to the port) ↔ Garibaldi / Napoli Centrale', time:'~10–15 min', cost:'~€1.50–2', note:'Easy hop from the ferry terminal to the train station.' }
+];
+const groupTips = [
+  'Taxis seat only 4 people. For 10–30 guests, pre-book minibuses (8–16 seats) or a coach for airport/port runs.',
+  'Stagger group departures on the Pompeii and Rome days and agree a meeting point and time at the Molo Beverello terminal.',
+  'Create a shared WhatsApp group with an "organizer on each leg" and share live location during transfers.',
+  'Buy ferry tickets together online. Operators may offer group rates. Ask Alilauro/SNAV for groups of 10+.',
+  'Pick a "last ferry" cutoff and share it with everyone before the Pompeii and Rome days.'
+];
+const luggageTips = [
+  'Hydrofoils have limited luggage racks. One large bag per person is easiest.',
+  'Ischia roads are narrow and steep, and large vans may not reach the villa door. Ask the host about the closest drop-off.',
+  'Some villas can arrange luggage pick-up by a small tuk-tuk-style vehicle for the last hill.'
+];
+
+/* ---------- sailing ---------- */
+const sailing = [
+  { name:'Yacht Club Vela.it (Forio)', type:'Local school', what:'Local sailing school at Forio port offering practical and theory sessions for adults and children, beginners welcome.', where:'Forio d\'Ischia (west coast), about 25–30 min from most villas.', good:'A casual morning lesson with a local feel. Confirm English instruction.' },
+  { name:'Punta Imperatore Boat Club (Forio)', type:'Local school', what:'Courses for adults and children combining basics (wind, knots, terms) with hands-on time on school boats under instructors.', where:'Forio / Punta Imperatore area.', good:'Beginners who want fundamentals. Ask about multi-day packages and group sizes.' },
+  { name:'Skippered private sail + lesson', type:'Charter', what:'Hire a skippered sailboat for a half-day and ask the skipper to teach you to helm and trim. Easy to scale for a group with multiple boats.', where:'Departs from Ischia Porto, Forio or Naples.', good:'Groups of 6–12. Combine a lesson with swimming stops (e.g., around Procida or the Aragonese Castle).' },
+  { name:'Sailsquare-style experiences', type:'Experience', what:'Short introductory sailing experiences listed on booking platforms for Naples, Ischia, Procida and Capri, with a skipper.', where:'Naples Bay.', good:'Low-commitment tasters. Check reviews and cancellation policy.' },
+  { name:'RYA Competent Crew (Med Sailing)', type:'Certificate', what:'Live-aboard beginner certificate course in the Gulf of Naples. Too long for a 5-night trip but worth knowing about for later.', where:'Gulf of Naples / islands.', good:'Future trip if you catch the sailing bug.' }
+];
+const sailQs = [
+  'Is instruction in English?',
+  'Maximum group size and number of boats/instructors?',
+  'Duration, start time and what is included (life jackets, wetsuits, drinks)?',
+  'Minimum age and swim ability required?',
+  'Weather and wind cancellation policy, and is there a rebook option?',
+  'Price per person and deposit required?'
+];
+
+/* ---------- beaches ---------- */
+const beaches = [
+  { name:'Spiaggia dei Maronti', town:'Barano d\'Ischia (south)', vibe:'Ischia\'s longest sandy beach (~2.5 km) with steaming fumaroles, lidos and restaurants. Lively and scenic.', get:'Bus CD toward Barano, then local bus or taxi down to the beach. Water taxis connect to Sant\'Angelo.', best:'A big group day, swimming, and hot-sand "natural sauna" spots.' },
+  { name:'Citara + Poseidon Gardens', town:'Forio (west)', vibe:'Wide volcanic-sand beach next to the Poseidon thermal park. Lovely sunsets.', get:'Bus CS to Forio then a local bus (or taxi) to Citara.', best:'Combine beach plus thermal pools in a single stop.' },
+  { name:'Sant\'Angelo', town:'Serrara Fontana (south-west)', vibe:'Car-free fishing village on a tiny peninsula, with colorful restaurants and hot springs at Cavascura/Sorgeto.', get:'Bus + short walk (no cars), or water taxi from Maronti.', best:'A romantic lunch and wandering the lanes.' },
+  { name:'Cartaromana + Aragonese Castle', town:'Ischia Ponte (east)', vibe:'Calm, small bay in front of the Aragonese Castle, with sunken Roman ruins nearby.', get:'Easy from Ischia Porto by bus or a 20–25 min walk.', best:'A relaxed half day close to the port.' },
+  { name:'San Montano', town:'Lacco Ameno (north)', vibe:'Sheltered bay with calm water, ideal for kids and anyone who prefers a gentle sea.', get:'Bus CS to Lacco Ameno and then a short walk or taxi.', best:'Calm swimming, evening aperitivo.' }
+];
+
+/* ---------- wedding ---------- */
+const weddingTimeline = [
+  { label:'Hair & makeup begins', off:-300 },
+  { label:'Florist and decor final setup', off:-210 },
+  { label:'Photographer arrives (getting-ready shots)', off:-150 },
+  { label:'Wedding party dressed, first look', off:-75 },
+  { label:'Guests arrive; shuttle drop-offs', off:-40 },
+  { label:'Ceremony begins (symbolic or legal)', off:0 },
+  { label:'Aperitivo + group photos', off:45 },
+  { label:'Dinner service begins', off:135 },
+  { label:'Toasts and speeches', off:195 },
+  { label:'Cake cutting and first dance', off:255 },
+  { label:'Dancing and party', off:300 },
+  { label:'Last shuttle departs', off:420 }
+];
+const weddingChecks = [
+  'Confirm legal approach (home-country legal + symbolic villa ceremony vs. Italian civil ceremony) and paperwork deadlines',
+  'Written permission from the villa owner for an event with 10–30 guests (capacity, noise curfew, insurance)',
+  'Wedding planner or local coordinator booked',
+  'Caterer or chef booked (menu, allergies, drinks, staff count)',
+  'Photographer / videographer booked',
+  'Florist and decor booked',
+  'Music: DJ, quartet or playlist, and sound-permit check',
+  'Officiant or celebrant secured (and an interpreter if needed)',
+  'Rain plan (covered terrace, tents, indoor space)',
+  'Guest transport (minibuses, taxi pre-booking, late-night return)',
+  'Guest accommodation list and ferry arrival times collected',
+  'Hair and makeup booked',
+  'Marriage license or documents checked (passports, certificates, translations)',
+  'Wedding cake and dessert ordered',
+  'Rentals: tables, chairs, linens, lighting',
+  'Welcome bags (water, sunscreen, ferry tips)'
+];
+
+/* ---------- eat & soak ---------- */
+const eats = [
+  { icon:'♨️', name:'Poseidon Thermal Gardens (Citara)', text:'Over 20 thermal pools at different temperatures, set in terraced gardens by the sea. A signature Ischia experience.', tip:'Buy tickets in advance for groups and go in the afternoon for sunset.' },
+  { icon:'🌿', name:'Negombo Park (Lacco Ameno)', text:'Botanical garden with thermal pools, sculptures and a private beach, a more tranquil, garden-like spa day.', tip:'Open seasonally. Check Sept hours and group rates.' },
+  { icon:'🌋', name:'Cavascura / Sorgeto hot springs', text:'Natural hot springs and rock pools by the sea near Sant\'Angelo and Panza.', tip:'Wear water shoes. Access can involve steps or a short boat ride.' },
+  { icon:'🐇', name:'Must-try local dishes', text:'Coniglio all\'ischitana (Ischian-style rabbit), spaghetti alle vongole, fresh fish and seafood, pizza, lemon desserts, and limoncello.', tip:'Ask your villa host for the best family-run trattoria nearby and reserve early for 10+.' },
+  { icon:'🌅', name:'Sunset spots', text:'Forio\'s Chiesa del Soccorso, Sant\'Angelo\'s viewpoints, and Citara beach all face west for golden-hour views.' },
+  { icon:'🏰', name:'Aragonese Castle (Ischia Ponte)', text:'Medieval castle on a rocky islet reached by a causeway, with panoramic views of the bay.', tip:'Allow 2 hours, and wear comfortable shoes.' }
+];
+
+/* ---------- pack & phrases ---------- */
+const packing = [
+  'Passports + printed/offline copies of tickets and bookings',
+  'EU plug adapters (Type C/F/L) + power bank',
+  'Swimwear, quick-dry towel, water shoes',
+  'Sunscreen, hat, sunglasses',
+  'Comfortable walking shoes (Pompeii and Rome are stone-paved)',
+  'Light rain jacket / layer for evenings',
+  'Motion-sickness remedy for hydrofoil and sailing',
+  'Refillable water bottle',
+  'Small cross-body bag (pickpocket-safe)',
+  'Wedding attire + steamer / emergency sewing kit',
+  'Cash in euros for taxis, tabacchi, small cafés',
+  'Travel insurance info + health card',
+  'Dry bag for sailing',
+  'Offline map of Ischia + Naples downloaded'
+];
+const phrases = [
+  ['Buongiorno / Buonasera','Good morning / Good evening'],
+  ['Per favore / Grazie','Please / Thank you'],
+  ['Dov\'è il porto?','Where is the port?'],
+  ['Un biglietto per Ischia, per favore','One ticket to Ischia, please'],
+  ['A che ora parte l\'aliscafo?','What time does the hydrofoil leave?'],
+  ['Il conto, per favore','The bill, please'],
+  ['Tariffa predefinita?','Fixed fare?'],
+  ['Salute! / Cin cin!','Cheers!'],
+  ['Parla inglese?','Do you speak English?'],
+  ['Auguri!','Congratulations / best wishes!']
+];
+
+/* ---------- app ---------- */
+createApp({
+  setup() {
+    const saved = JSON.parse(localStorage.getItem('ischia2027') || '{}');
+    const tab = ref('plan');
+    const dayIdx = ref(0);
+    const dark = ref(saved.dark ?? window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
+    const ambient = ref(saved.ambient ?? true);
+    const starts = reactive(Object.assign(Object.fromEntries(days.map(d => [d.id, d.defaultStart])), saved.starts || {}));
+    const checks = reactive(saved.checks || {});
+    const ceremony = ref(saved.ceremony || '14:00');
+    const weddingDay = ref(saved.weddingDay || 'Fri Sep 24');
+    const toast = ref('');
+
+    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ dark: dark.value, ambient: ambient.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value }));
+    const applyTheme = () => document.documentElement.classList.toggle('dark', dark.value);
+    applyTheme();
+
+    const day = computed(() => days[dayIdx.value]);
+    const daysLeft = computed(() => Math.ceil((new Date('2027-09-22T00:00:00') - new Date()) / 86400000));
+
+    const total = d => d.legs.reduce((s, l) => s + l.mins, 0);
+    const totalHours = d => d.legs.length ? (total(d) / 60).toFixed(1) + ' hrs of plan' : 'Flexible';
+
+    // forward schedule; for departure day it works backwards from the flight time
+    const schedule = d => {
+      const startMin = toMin(starts[d.id]);
+      if (d.reverse) {
+        const begin = startMin - total(d);
+        let t = begin;
+        return d.legs.map(l => { const from = t; t += l.mins; return { ...l, from: fmt(from), to: fmt(t) }; });
+      }
+      let t = startMin;
+      return d.legs.map(l => { const from = t; t += l.mins; return { ...l, from: fmt(from), to: fmt(t) }; });
+    };
+    const finalTime = d => { const s = schedule(d); return s.length ? s[s.length - 1].to : '—'; };
+
+    const shift = (t, off) => fmt(toMin(t) + off);
+    const doneCount = (prefix, arr) => arr.filter(x => checks[prefix + x]).length;
+
+    // floating Italy icons
+    const mk = (id, icon, kind, left, dur, delay) => ({ id, icon, kind, popped:false, cls:'',
+      style: Object.assign({ animationDuration: dur + 's', animationDelay: delay + 's', WebkitAnimationDuration: dur + 's', WebkitAnimationDelay: delay + 's' }, left ? { left } : {}) });
+    const floaters = reactive([
+      mk('l1','🍋','rise','12%',22,0), mk('s1','🍹','rise','38%',24,5), mk('l2','🍋','rise','64%',26,9),
+      mk('sh1','🐚','rise','86%',21,3), mk('b1','⛵','sail',null,30,1), mk('b2','🚤','sail',null,36,14)
+    ]);
+    const labels = { '🍋':'a sunny Sorrento lemon', '🍹':'an Aperol spritz', '🐚':'a seashell', '⛵':'a sailboat', '🚤':'a speedboat' };
+    const pop = f => {
+      f.popped = true;
+      toast.value = 'Salute! Caught ' + (labels[f.icon] || 'something fun') + ' ' + f.icon;
+      setTimeout(() => { toast.value = ''; }, 1600);
+      setTimeout(() => { f.popped = false; }, 12000);
+    };
+
+    const navs = [
+      { id:'plan', e:'🗓️', t:'Plan' }, { id:'move', e:'🚦', t:'Transport' }, { id:'sail', e:'⛵', t:'Sailing' },
+      { id:'beach', e:'🏖️', t:'Beaches' }, { id:'wedding', e:'💍', t:'Wedding' }, { id:'eat', e:'🍝', t:'Eat+Soak' }, { id:'pack', e:'🎒', t:'Pack' }
+    ];
+
+    return { tab, dayIdx, days, day, dark, ambient, starts, checks, ceremony, weddingDay, toast, floaters, navs,
+      daysLeft, schedule, finalTime, totalHours, shift, doneCount, pop, save, applyTheme, window,
+      transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
+
