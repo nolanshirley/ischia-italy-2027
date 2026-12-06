@@ -181,8 +181,8 @@
   <!-- ================= TRANSPORT OPTIMIZER ================= -->
   <section data-tab="opt" v-if="tab==='opt'" class="space-y-4">
     <div class="card motif-card p-4 space-y-3" data-motif="🚤">
-      <h2 class="text-xl font-black">🧮 Budget &amp; transport optimizer</h2>
-      <p class="text-xs muted">Set your group size, villa total and priority. Every transport leg compares options by total cost and time. Tap an option to choose it, and type in real quotes as you collect them (they save on this device).</p>
+      <h2 class="text-xl font-black">🧮 Budget, flights &amp; transport optimizer</h2>
+      <p class="text-xs muted">Set your group size, villa total, FX rate and priority. Pick your Indianapolis → Naples flight and each Italy transport leg, and type in real quotes as you collect them (saved on this device).</p>
       <div class="flex items-center gap-3 flex-wrap">
         <div class="flex items-center gap-2">
           <label class="text-xs font-bold muted">Group size</label>
@@ -194,12 +194,17 @@
           <label class="text-xs font-bold muted">Villa (5 nights, €)</label>
           <input type="number" min="0" step="100" v-model.number="villaCost" @change="save()" class="w-24 text-center" />
         </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold muted">FX ($ per €1)</label>
+          <input type="number" min="0.5" max="2" step="0.01" v-model.number="fxRate" @change="save()" class="w-20 text-center" />
+        </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-xs font-bold muted">Priority</span>
         <button class="chip" :class="{on: priority==='cost'}" @click="priority='cost'; save()">💰 Cheapest</button>
         <button class="chip" :class="{on: priority==='time'}" @click="priority='time'; save()">⏱️ Fastest</button>
         <button class="chip" :class="{on: priority==='balanced'}" @click="priority='balanced'; save()">⚖️ Balanced</button>
+        <button class="chip" :class="{on: includeFlights}" @click="includeFlights=!includeFlights; save()">✈️ {{ includeFlights ? 'Flights included' : 'Flights excluded' }}</button>
       </div>
       <div v-if="priority==='balanced'" class="flex items-center gap-2 text-xs">
         <label class="muted font-bold">Value of one person's hour (€)</label>
@@ -207,35 +212,83 @@
       </div>
     </div>
 
-    <!-- Trip totals (Villa + Transport) -->
+    <!-- Whole-Trip Grand Total (Flights + Villa + Transport) -->
     <div class="card motif-card p-4 space-y-3" data-motif="🍋" style="border-color:var(--accent)">
-      <h3 class="font-black">📊 Whole-trip budget: Villa + Transport</h3>
+      <h3 class="font-black">📊 Whole-trip budget: {{ includeFlights ? 'Flights + ' : '' }}Villa + Italy Transport</h3>
       <div class="grid grid-cols-3 gap-2 text-center">
         <div>
-          <p class="text-xl sm:text-2xl font-black accent">€{{ Math.round(villaCost + tripTotals.total).toLocaleString() }}</p>
-          <p class="text-[10px] muted font-bold uppercase">Combined total</p>
+          <p class="text-xl sm:text-2xl font-black accent">${{ Math.round(grandTotals.usdTotal).toLocaleString() }}</p>
+          <p class="text-[10px] muted font-bold">€{{ Math.round(grandTotals.eurTotal).toLocaleString() }} · GROUP</p>
         </div>
         <div>
-          <p class="text-xl sm:text-2xl font-black accent">€{{ Math.round((villaCost + tripTotals.total) / Math.max(1, groupSize)) }}</p>
-          <p class="text-[10px] muted font-bold uppercase">Combined / person</p>
+          <p class="text-xl sm:text-2xl font-black accent">${{ Math.round(grandTotals.usdPP).toLocaleString() }}</p>
+          <p class="text-[10px] muted font-bold">€{{ Math.round(grandTotals.eurPP).toLocaleString() }} · PER PERSON</p>
         </div>
         <div>
           <p class="text-xl sm:text-2xl font-black accent">{{ (tripTotals.mins/60).toFixed(1) }}h</p>
-          <p class="text-[10px] muted font-bold uppercase">Transit / person</p>
+          <p class="text-[10px] muted font-bold uppercase">Italy transit / pp</p>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08)" :style="{opacity: includeFlights ? 1 : 0.45}">
+          <p class="font-black">✈️ Flights (IND ↔ NAP)</p>
+          <p><b>${{ Math.round(flightSummary.pick.totalUsd).toLocaleString() }}</b> group · <b>${{ Math.round(flightSummary.pick.priceUsd) }}</b> / person</p>
+          <p class="text-[11px] muted truncate">{{ flightSummary.pick.short }}</p>
+        </div>
         <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08)">
           <p class="font-black">🏡 Villa (5 nights)</p>
-          <p><b>€{{ (villaCost || 0).toLocaleString() }}</b> group · <b>€{{ (villaCost / Math.max(1, groupSize)).toFixed(0) }}</b> / person (<b>€{{ (villaCost / Math.max(1, groupSize) / 5).toFixed(2) }}</b>/night)</p>
+          <p><b>€{{ (villaCost || 0).toLocaleString() }}</b> (${{ Math.round((villaCost || 0) * fxRate).toLocaleString() }})</p>
+          <p class="text-[11px] muted"><b>€{{ (villaCost / Math.max(1, groupSize)).toFixed(0) }}</b> / ${{ Math.round((villaCost / Math.max(1, groupSize)) * fxRate) }} per person (€{{ (villaCost / Math.max(1, groupSize) / 5).toFixed(2) }}/nt)</p>
         </div>
         <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08)">
-          <p class="font-black">🚐 Transport (your picks)</p>
-          <p><b>€{{ Math.round(tripTotals.total).toLocaleString() }}</b> group · <b>€{{ Math.round(tripTotals.total / Math.max(1, groupSize)) }}</b> / person</p>
+          <p class="font-black">🚐 Italy Transport</p>
+          <p><b>€{{ Math.round(tripTotals.total).toLocaleString() }}</b> (${{ Math.round(tripTotals.total * fxRate).toLocaleString() }})</p>
+          <p class="text-[11px] muted"><b>€{{ Math.round(tripTotals.total / Math.max(1, groupSize)) }}</b> / ${{ Math.round((tripTotals.total / Math.max(1, groupSize)) * fxRate) }} per person</p>
         </div>
       </div>
-      <p class="text-xs muted">Transport range: cheapest possible <b>€{{ Math.round(tripTotals.cheapest).toLocaleString() }}</b> (€{{ Math.round(tripTotals.cheapest / Math.max(1, groupSize)) }}/pp) · fastest <b>{{ (tripTotals.fastestMins/60).toFixed(1) }}h</b>. Tap any option below to update live.</p>
+      <p class="text-xs muted">Italy transport range: cheapest <b>€{{ Math.round(tripTotals.cheapest).toLocaleString() }}</b> (€{{ Math.round(tripTotals.cheapest / Math.max(1, groupSize)) }}/pp) · fastest <b>{{ (tripTotals.fastestMins/60).toFixed(1) }}h</b>. Tap any flight or transfer option below to recalculate live.</p>
       <button class="chip" @click="resetPicks()">Reset picks to recommended</button>
+    </div>
+
+    <!-- Flights: Indianapolis (IND) ↔ Naples (NAP) -->
+    <div class="card motif-card p-4 space-y-2.5" data-motif="✈️">
+      <div class="flex items-start justify-between gap-2 flex-wrap">
+        <div>
+          <h3 class="font-black text-base">✈️ Flights: Indianapolis (IND) ↔ Naples (NAP)</h3>
+          <p class="text-xs muted">September shoulder-season round-trip options (1-stop). Tap to select and type in live quotes as you check Google Flights or group desks.</p>
+        </div>
+        <span class="chip">Round-trip · USD</span>
+      </div>
+      <div class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🌙" style="background:rgba(245,158,11,.14)">
+        <p class="font-black">🗓️ Overnight timing rule: Depart IND on Tuesday evening, Sept 21</p>
+        <p>Transatlantic flights from Indianapolis land the next morning/early afternoon. To make the Wed Sept 22 Ischia ferry, fly out <b>Tue Sept 21</b> and return <b>Mon Sept 27</b> (book flights out of NAP at <b>12:00 PM or later</b> so you don't rush the morning ferry).</p>
+      </div>
+      <div v-for="f in flightSummary.rows" :key="f.id" @click="flightPick=f.id; save()"
+           class="rounded-xl p-3 space-y-1 cursor-pointer" :style="{border: f.selected ? '2px solid var(--accent)' : '1px solid var(--border)', background: f.selected ? 'rgba(14,116,144,.08)' : 'transparent'}">
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="font-extrabold text-sm">{{ f.name }}</p>
+          <p class="text-sm font-black accent whitespace-nowrap">${{ Math.round(f.totalUsd).toLocaleString() }} <span class="text-[10px] muted">group</span></p>
+        </div>
+        <div class="flex items-center gap-1 flex-wrap text-[11px]">
+          <span class="chip">${{ Math.round(f.priceUsd) }} / person RT</span>
+          <span class="chip">~{{ f.hrs }}h each way</span>
+          <span class="chip">{{ f.hub }}</span>
+          <span v-if="f.isCheapest" class="chip on">💰 cheapest</span>
+          <span v-if="f.isFastest" class="chip on">⏱️ fastest</span>
+          <span v-if="f.isBest" class="chip on">⭐ recommended</span>
+          <span v-if="f.est" class="verify">Sept avg: enter live quote</span>
+        </div>
+        <p class="text-xs muted">{{ f.note }}</p>
+        <div class="flex items-center gap-2 text-xs" @click.stop>
+          <label class="muted font-bold">Your round-trip quote per person ($ USD)</label>
+          <input type="number" min="0" step="10" :value="f.priceUsd" @input="setFlightPrice(f.id, $event.target.value)" class="w-24 text-center" />
+        </div>
+      </div>
+      <div class="rounded-xl p-3 text-xs space-y-1" style="background:rgba(14,116,144,.08)">
+        <p class="font-black">👥 Group booking tip for {{ groupSize }} people</p>
+        <p>• Call <b>United Groups</b>, <b>American Group &amp; Meeting Travel</b>, <b>Delta Group Travel</b>, or <b>Aer Lingus Groups</b> (10+ passengers). Group blocks lock one fare with a small deposit and let guests submit/change names until ~30–60 days before travel.</p>
+        <p>• Watch <b>Basic Economy</b> vs <b>Main Cabin</b>: lowest fares ($570–$650) often exclude seat selection &amp; checked bags (Main Cabin adds ~$100–$150 RT). Best booking window: <b>3–5 months ahead</b> (April–June 2027).</p>
+      </div>
     </div>
 
     <!-- Legs -->
@@ -421,7 +474,7 @@ const days = [
       { icon:'🚐', label:'Ischia Porto → Fiaiano villa (Pineta di Fiaiano)', mins:15, cost:'Official taxi baseline ~€22 or pre-booked minibus', note:'Only ~4–5 km uphill from Ischia Porto! Ask the villa host to pre-book minibuses for 25 people + luggage, or use Bus Line 6 (176, 15–18 min) if traveling light.' }
     ],
     endNote:'Welcome dinner at the villa in the Fiaiano pine hills. Ask your host to arrange a chef or take-away.',
-    tips:['Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto (closest port!).','If your flight is late, the last Naples → Ischia sailings leave around 21:00–21:55 in Sept.'] },
+    tips:['Depart Indianapolis (IND) on Tuesday evening, Sept 21 (overnight transatlantic) to arrive at Naples (NAP) on Wednesday, Sept 22.','Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto (closest port!).','If your flight is late, the last Naples → Ischia sailings leave around 21:00–21:55 in Sept.'] },
 
   { id:'d2', short:'Thu 23', emoji:'⛵', motif:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave Fiaiano villa at:', defaultStart:'08:30',
     summary:'Morning sailing lesson out of Forio while the wind is gentle, a long seaside lunch, then Citara or Maronti beach in the afternoon.',
@@ -643,6 +696,15 @@ const phrases = [
   ['Auguri!','Congratulations / best wishes!']
 ];
 
+/* ---------- flights: Indianapolis (IND) ↔ Naples (NAP), September shoulder season ---------- */
+const flightOptsDef = [
+  { id:'ua-ewr', name:'United Airlines · 1-stop via Newark (EWR)', short:'United via EWR', hub:'IND → EWR → NAP', priceUsd:720, hrs:12.5, est:true, note:'Typically $570–$750+ (Basic) or $720–$900 (Main Cabin). Daily seasonal nonstop EWR↔NAP makes Tue Sept 21 departure & Mon Sept 27 return very easy.' },
+  { id:'aa-phl', name:'American Airlines · 1-stop via Philadelphia (PHL)', short:'American via PHL', hub:'IND → PHL → NAP', priceUsd:740, hrs:12.5, est:true, note:'Typically $570–$780+ (Basic) or $740–$920 (Main Cabin). Primary Northeast Italy gateway with frequent IND→PHL flights.' },
+  { id:'dl-atl', name:'Delta Air Lines · 1-stop via Atlanta (ATL)', short:'Delta via ATL', hub:'IND → ATL → NAP', priceUsd:780, hrs:13.0, est:true, note:'Typically $580–$820+ (Basic) or $780–$950 (Main Cabin). High-frequency IND→ATL regional hops straight into Delta\'s seasonal ATL↔NAP nonstop.' },
+  { id:'ei-dub', name:'Aer Lingus · 1-stop via Dublin (DUB)', short:'Aer Lingus via DUB', hub:'IND → DUB → NAP', priceUsd:740, hrs:14.0, est:true, note:'Typically $570–$820+ RT. Nonstop IND↔DUB (~4x/wk, historically Mon/Wed/Fri/Sat — check Tue Sept 21 schedule!). Huge return perk: US Customs Preclearance in Dublin, landing in IND as a domestic flight.' },
+  { id:'fco-train', name:'Fly into Rome (IND → FCO) + Train to Naples', short:'Rome FCO + Train', hub:'IND → Hub → FCO + Rail', priceUsd:920, hrs:15.0, est:true, note:'Sept IND↔FCO averages $750–$1,100 plus ~$60 RT for Leonardo Express + Frecciarossa (~2.5 hrs extra transit). Usually pricier and slower than 1-stop to NAP unless Rome runs a steep group sale.' }
+];
+
 /* ---------- transport optimizer data (price = € ; est:true means rough estimate, get a quote) ---------- */
 const optLegsDef = [
   { id:'airport', icon:'✈️', title:'Naples airport (NAP) ↔ Naples ferry port', uses:2, when:'Arrival Wed 22 and departure Mon 27.', opts:[
@@ -671,10 +733,11 @@ const optLegsDef = [
   ]}
 ];
 const quoteChecks = [
-  'Ask the villa host for a trusted local minibus / NCC driver and a flat-rate quote (Ischia Porto ↔ villa)',
-  'Email Alilauro and SNAV group desks for 10+ passenger fares and luggage rules',
+  'Request 25-seat group flight quotes (Tue Sept 21 → Mon Sept 27) from United (EWR), American (PHL), Delta (ATL), and Aer Lingus (DUB)',
+  'Ask the villa host for a trusted local minibus / NCC driver and a flat-rate quote (Ischia Porto ↔ Fiaiano villa)',
+  'Email Alilauro and SNAV group desks for 25-passenger fares and luggage rules',
   'Request 2–3 private-driver (NCC) quotes: NAP ↔ port, Naples ↔ Pompeii, Naples ↔ Rome',
-  'Check Trenitalia / Italo for group fares and open booking dates for Sept 26',
+  'Check Trenitalia / Italo for 25-person group fares and open booking dates for Sept 26',
   'Get a private boat quote as a late-return backup',
   'Compare totals here, pick per leg, and lock deposits (cancellation terms!)',
   'Share the final plan with all guests (meeting point + last-ferry cutoff)'
@@ -693,15 +756,38 @@ createApp({
     const weddingDay = ref(saved.weddingDay || 'Fri Sep 24');
     const groupSize = ref((saved.v >= 2 && saved.groupSize) ? saved.groupSize : 25);
     const villaCost = ref((saved.v >= 2 && saved.villaCost !== undefined) ? saved.villaCost : 7800);
+    const fxRate = ref(saved.fxRate || 1.08);
+    const includeFlights = ref(saved.includeFlights ?? true);
+    const flightPick = ref(saved.flightPick || '');
+    const flightPrices = reactive(saved.flightPrices || {});
     const priority = ref(saved.priority || 'balanced');
     const hourValue = ref(saved.hourValue ?? 20);
     const prices = reactive(saved.prices || {});
     const picks = reactive(saved.picks || {});
     const copied = ref(false);
 
-    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ v: 2, dark: dark.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value, groupSize: groupSize.value, villaCost: villaCost.value, priority: priority.value, hourValue: hourValue.value, prices, picks }));
+    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ v: 2, dark: dark.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value, groupSize: groupSize.value, villaCost: villaCost.value, fxRate: fxRate.value, includeFlights: includeFlights.value, flightPick: flightPick.value, flightPrices, priority: priority.value, hourValue: hourValue.value, prices, picks }));
     const setPrice = (l, o, v) => { const n = parseFloat(v); if (isNaN(n)) delete prices[l + ':' + o]; else prices[l + ':' + o] = n; save(); };
-    const resetPicks = () => { Object.keys(picks).forEach(k => delete picks[k]); save(); };
+    const setFlightPrice = (id, v) => { const n = parseFloat(v); if (isNaN(n)) delete flightPrices[id]; else flightPrices[id] = n; save(); };
+    const resetPicks = () => { Object.keys(picks).forEach(k => delete picks[k]); flightPick.value = ''; save(); };
+
+    const flightSummary = computed(() => {
+      const N = Math.max(1, groupSize.value || 1);
+      const hvUsd = (hourValue.value || 0) * (fxRate.value || 1.08);
+      const rows = flightOptsDef.map(f => {
+        const priceUsd = flightPrices[f.id] ?? f.priceUsd;
+        const totalUsd = priceUsd * N;
+        const score = priority.value === 'cost' ? totalUsd
+          : priority.value === 'time' ? f.hrs * 2 * N + totalUsd / 1000
+          : totalUsd + f.hrs * 2 * N * hvUsd;
+        return { ...f, priceUsd, est: f.est && flightPrices[f.id] === undefined, totalUsd, score };
+      });
+      const minOf = fn => rows.reduce((a, b) => (fn(b) < fn(a) ? b : a));
+      const cheapest = minOf(r => r.totalUsd), fastest = minOf(r => r.hrs), best = minOf(r => r.score);
+      rows.forEach(r => { r.isCheapest = r.id === cheapest.id; r.isFastest = r.id === fastest.id; r.isBest = r.id === best.id; r.selected = (flightPick.value || best.id) === r.id; });
+      const pick = rows.find(r => r.selected) || rows[0];
+      return { rows, pick, cheapest, fastest };
+    });
 
     const optLegs = computed(() => {
       const N = Math.max(1, groupSize.value || 1);
@@ -730,6 +816,15 @@ createApp({
       cheapest: optLegs.value.reduce((s, L) => s + L.cheapest.total * L.uses, 0),
       fastestMins: optLegs.value.reduce((s, L) => s + L.fastest.time * L.uses, 0)
     }));
+    const grandTotals = computed(() => {
+      const N = Math.max(1, groupSize.value || 1);
+      const fx = Math.max(0.1, fxRate.value || 1.08);
+      const flightsUsd = includeFlights.value ? flightSummary.value.pick.totalUsd : 0;
+      const italyEur = (villaCost.value || 0) + tripTotals.value.total;
+      const usdTotal = italyEur * fx + flightsUsd;
+      const eurTotal = italyEur + flightsUsd / fx;
+      return { usdTotal, eurTotal, usdPP: usdTotal / N, eurPP: eurTotal / N };
+    });
     const quoteEmail = computed(() => `Subject: Group transport quote, Ischia, Sept 22–27, 2027
 
 Hello,
@@ -782,7 +877,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
 
     return { tab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
-      groupSize, villaCost, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
+      groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
       fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
