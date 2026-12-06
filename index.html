@@ -56,7 +56,7 @@
   <header class="card motif-card p-4 flex items-start justify-between gap-3 mb-4" data-motif="🍋">
     <div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight">🍋 Ischia Escape</h1>
-      <p class="muted text-sm">Sept 22–27, 2027 · Private villa · Isola d'Ischia, Bay of Naples</p>
+      <p class="muted text-sm">Sept 22–27, 2027 · {{ groupSize }} guests · €{{ villaCost.toLocaleString() }} villa (€{{ Math.round(villaCost / Math.max(1, groupSize)) }}/person)</p>
       <div class="flex items-center gap-2 flex-wrap mt-1.5">
         <p class="text-xs font-bold accent" v-if="daysLeft > 0">⏳ {{ daysLeft }} days to go</p>
         <p class="text-xs font-bold accent" v-else>🎉 It's trip time!</p>
@@ -123,6 +123,28 @@
       <h2 class="text-xl font-black">🚦 Getting around cheat sheet</h2>
       <p class="text-xs muted">Prices are ballpark from published fares. Timetables change by season, so confirm on the operator apps ~2 weeks before.</p>
     </div>
+
+    <!-- Daily Service Hours & Shutdown Cutoffs -->
+    <div class="card motif-card p-4 space-y-3" data-motif="🌙" style="border-color:var(--accent)">
+      <div>
+        <h3 class="font-black text-base">⏰ When services shut down each day (late Sept)</h3>
+        <p class="text-xs muted">Key cutoffs so nobody in the {{ groupSize }}-person group gets stranded on the mainland or at the port.</p>
+      </div>
+      <div class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="⛴️" style="background:rgba(245,158,11,.14)">
+        <p class="font-black">🚨 Hard island cutoff: ~21:00 – 22:00</p>
+        <p>After the last conventional ferry (~21:55 from Porta di Massa / Pozzuoli), <b>there are NO public boats to Ischia until ~06:00 AM</b>. Missing it means a hotel in Naples or a private night boat (~€600–1,200+ per boat).</p>
+      </div>
+      <div class="space-y-2">
+        <div v-for="h in serviceHours" :key="h.service" class="rounded-xl p-2.5 space-y-0.5" style="border:1px solid var(--border)">
+          <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <p class="font-extrabold text-xs">{{ h.icon }} {{ h.service }}</p>
+            <span class="verify">{{ h.cutoff }}</span>
+          </div>
+          <p class="text-xs muted">{{ h.detail }}</p>
+        </div>
+      </div>
+    </div>
+
     <div v-for="m in transport" :key="m.name" class="card p-4 space-y-1">
       <h3 class="font-black">{{ m.icon }} {{ m.name }}</h3>
       <p class="text-xs"><b>Route:</b> {{ m.route }}</p>
@@ -130,7 +152,7 @@
       <p class="text-xs muted">{{ m.note }}</p>
     </div>
     <div class="card motif-card p-4 space-y-2" data-motif="🚤">
-      <h3 class="font-black">👥 Moving 10–30 people</h3>
+      <h3 class="font-black">👥 Moving {{ groupSize }} people</h3>
       <p class="text-xs" v-for="t in groupTips" :key="t">• {{ t }}</p>
     </div>
     <div class="card motif-card p-4 space-y-2" data-motif="⛵">
@@ -142,13 +164,19 @@
   <!-- ================= TRANSPORT OPTIMIZER ================= -->
   <section data-tab="opt" v-if="tab==='opt'" class="space-y-4">
     <div class="card motif-card p-4 space-y-3" data-motif="🚤">
-      <h2 class="text-xl font-black">🧮 Transport optimizer</h2>
-      <p class="text-xs muted">Set your group size and priority. Every leg compares the options by total cost and time. Tap an option to choose it, and type in real quotes as you collect them (they save on this device).</p>
+      <h2 class="text-xl font-black">🧮 Budget &amp; transport optimizer</h2>
+      <p class="text-xs muted">Set your group size, villa total and priority. Every transport leg compares options by total cost and time. Tap an option to choose it, and type in real quotes as you collect them (they save on this device).</p>
       <div class="flex items-center gap-3 flex-wrap">
-        <label class="text-xs font-bold muted">Group size</label>
-        <button class="chip" @click="groupSize=Math.max(1,groupSize-1); save()">−</button>
-        <input type="number" min="1" max="60" v-model.number="groupSize" @change="save()" class="w-16 text-center" />
-        <button class="chip" @click="groupSize=Math.min(60,groupSize+1); save()">+</button>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold muted">Group size</label>
+          <button class="chip" @click="groupSize=Math.max(1,groupSize-1); save()">−</button>
+          <input type="number" min="1" max="60" v-model.number="groupSize" @change="save()" class="w-16 text-center" />
+          <button class="chip" @click="groupSize=Math.min(60,groupSize+1); save()">+</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold muted">Villa (5 nights, €)</label>
+          <input type="number" min="0" step="100" v-model.number="villaCost" @change="save()" class="w-24 text-center" />
+        </div>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-xs font-bold muted">Priority</span>
@@ -162,15 +190,34 @@
       </div>
     </div>
 
-    <!-- Trip totals -->
-    <div class="card motif-card p-4 space-y-2" data-motif="🍋" style="border-color:var(--accent)">
-      <h3 class="font-black">📊 Whole-trip transport total (your picks)</h3>
+    <!-- Trip totals (Villa + Transport) -->
+    <div class="card motif-card p-4 space-y-3" data-motif="🍋" style="border-color:var(--accent)">
+      <h3 class="font-black">📊 Whole-trip budget: Villa + Transport</h3>
       <div class="grid grid-cols-3 gap-2 text-center">
-        <div><p class="text-2xl font-black accent">€{{ Math.round(tripTotals.total) }}</p><p class="text-[10px] muted font-bold uppercase">Group total</p></div>
-        <div><p class="text-2xl font-black accent">€{{ Math.round(tripTotals.total / groupSize) }}</p><p class="text-[10px] muted font-bold uppercase">Per person</p></div>
-        <div><p class="text-2xl font-black accent">{{ (tripTotals.mins/60).toFixed(1) }}h</p><p class="text-[10px] muted font-bold uppercase">Transit / person</p></div>
+        <div>
+          <p class="text-xl sm:text-2xl font-black accent">€{{ Math.round(villaCost + tripTotals.total).toLocaleString() }}</p>
+          <p class="text-[10px] muted font-bold uppercase">Combined total</p>
+        </div>
+        <div>
+          <p class="text-xl sm:text-2xl font-black accent">€{{ Math.round((villaCost + tripTotals.total) / Math.max(1, groupSize)) }}</p>
+          <p class="text-[10px] muted font-bold uppercase">Combined / person</p>
+        </div>
+        <div>
+          <p class="text-xl sm:text-2xl font-black accent">{{ (tripTotals.mins/60).toFixed(1) }}h</p>
+          <p class="text-[10px] muted font-bold uppercase">Transit / person</p>
+        </div>
       </div>
-      <p class="text-xs muted">Cheapest possible: <b>€{{ Math.round(tripTotals.cheapest) }}</b> · Fastest possible: <b>{{ (tripTotals.fastestMins/60).toFixed(1) }}h</b>. Switching your picks changes the numbers live.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08)">
+          <p class="font-black">🏡 Villa (5 nights)</p>
+          <p><b>€{{ (villaCost || 0).toLocaleString() }}</b> group · <b>€{{ (villaCost / Math.max(1, groupSize)).toFixed(0) }}</b> / person (<b>€{{ (villaCost / Math.max(1, groupSize) / 5).toFixed(2) }}</b>/night)</p>
+        </div>
+        <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08)">
+          <p class="font-black">🚐 Transport (your picks)</p>
+          <p><b>€{{ Math.round(tripTotals.total).toLocaleString() }}</b> group · <b>€{{ Math.round(tripTotals.total / Math.max(1, groupSize)) }}</b> / person</p>
+        </div>
+      </div>
+      <p class="text-xs muted">Transport range: cheapest possible <b>€{{ Math.round(tripTotals.cheapest).toLocaleString() }}</b> (€{{ Math.round(tripTotals.cheapest / Math.max(1, groupSize)) }}/pp) · fastest <b>{{ (tripTotals.fastestMins/60).toFixed(1) }}h</b>. Tap any option below to update live.</p>
       <button class="chip" @click="resetPicks()">Reset picks to recommended</button>
     </div>
 
@@ -351,7 +398,7 @@ const days = [
     summary:'Land at Naples (NAP), take a taxi to the port, hop a hydrofoil to Ischia and settle in at the villa. Keep dinner simple tonight.',
     legs:[
       { icon:'🛂', label:'Deplane, passport control and bags', mins:50, note:'Allow longer if the flight is full or has several passport lines.' },
-      { icon:'🚕', label:'Taxi NAP → Molo Beverello (ferry port)', mins:30, cost:'Fixed fare about €24 per taxi', note:'Say "tariffa predefinita" and use the official queue. A taxi seats 4, so a group of 10–30 needs several taxis or a pre-booked minibus. Alibus (about €5 each) also runs from the airport to the port area.' },
+      { icon:'🚕', label:'Taxi NAP → Molo Beverello (ferry port)', mins:30, cost:'Fixed fare about €24 per taxi', note:'Say "tariffa predefinita" and use the official queue. A taxi seats 4, so 25 people need 7 taxis or 2–4 pre-booked minibuses. Alibus (about €5 each) also runs from the airport to the port area.' },
       { icon:'⏳', label:'Buy tickets and board (buffer)', mins:35, note:'Buy online in advance if possible. Hydrofoils run roughly hourly in Sept.', verify:true },
       { icon:'⛴️', label:'Hydrofoil Naples (Molo Beverello) → Ischia Porto', mins:55, cost:'About €22–25 per person', note:'Operators: Alilauro, SNAV (about 50–65 min depending on the Ischia port).', verify:true },
       { icon:'🚐', label:'Ischia Porto → villa', mins:30, cost:'Taxi or minibus ~€20–40 each way (confirm with host)', note:'Ischia taxis and "micro-taxis" are plentiful. Ask the villa host to pre-book a minibus for the group and luggage.' }
@@ -430,19 +477,32 @@ const days = [
     tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 on departure day unless you take the very first hydrofoil.'] }
 ];
 
+/* ---------- daily service hours & shutdown cutoffs ---------- */
+const serviceHours = [
+  { icon:'⛴️', service:'Fast hydrofoils (Alilauro / SNAV)', cutoff:'Last ~17:00 – 19:00', detail:'Depart Molo Beverello starting ~06:00. High-speed Alilauro & SNAV runs usually finish earlier in the evening (varies by weekday/weekend & island port).' },
+  { icon:'🛳️', service:'Late ferries & Caremar (Porta di Massa / Pozzuoli)', cutoff:'Last ~21:00 – 22:00', detail:'Caremar evening hydrofoil (~21:05) and Medmar/Caremar slow ferries (~21:55) are the final public crossings to Ischia until ~06:00 AM.' },
+  { icon:'🚕', service:'Ischia taxis & micro-taxis', cutoff:'24/7 · Night fee 22:00–06:00', detail:'Night surcharge (+~€3 flat or ~30%) starts at 22:00. Street taxis become scarce after ~22:00 outside the main ports — pre-book for 25 people or call Radio Taxi Ischia: +39 081 992550.' },
+  { icon:'🚌', service:'Ischia EAV island buses (CS / CD)', cutoff:'Last ~22:00 – 23:30', detail:'Start ~05:30–06:00 (every 15–20 min by day). In late September, regular lines wind down before midnight (1:00 AM night buses are mainly July–Aug). Check the Ischia Move app.' },
+  { icon:'🚤', service:'Ischia water taxis (Maronti ↔ Sant\'Angelo)', cutoff:'08:00 – 19:00', detail:'Daytime on-demand shuttle only. After 19:00 requires private booking with ~50% night surcharge.' },
+  { icon:'✈️', service:'Naples Alibus (Airport ↔ Port)', cutoff:'Last ~23:50 (NAP) / ~00:00 (Port)', detail:'Runs ~06:00 to midnight every 15–20 min. Official Naples taxis run 24/7 (fixed €24 fare NAP ↔ Molo Beverello).' },
+  { icon:'🚆', service:'Circumvesuviana (Pompei Scavi → Naples)', cutoff:'Last ~22:52 (practical: ~18:30)', detail:'Trains run until ~22:52, but to catch the last Naples→Ischia ferry (~21:00–22:00) leave Pompeii by ~18:30–19:00.' },
+  { icon:'🚇', service:'Naples Metro Line 1 (Garibaldi ↔ Port)', cutoff:'Sun–Thu ~23:00 · Fri–Sat ~01:00', detail:'Opens ~06:00. Last trains pass central stations ~23:00–23:15 Sun–Thu, extended to ~01:00–01:30 on Fri/Sat nights.' },
+  { icon:'🚄', service:'Rome → Naples high-speed train', cutoff:'Practical cutoff: ~18:00–18:30', detail:'Trains run past 22:00, but leaving Roma Termini after ~18:30 risks missing the last ~21:00–21:55 ferry to Ischia (70 min train + 25 min transfer + buffer).' }
+];
+
 /* ---------- transport cheat sheet ---------- */
 const transport = [
   { icon:'⛴️', name:'Hydrofoil (aliscafo)', route:'Naples Molo Beverello ↔ Ischia Porto / Casamicciola (also Forio in summer)', time:'~50–65 min', cost:'~€22–25 one way', note:'Fastest option. Operators: Alilauro, SNAV. Seats can sell out in peak season. Book online and keep the QR codes offline.' },
   { icon:'🛳️', name:'Slow ferry (traghetto)', route:'Naples Calata Porta di Massa or Pozzuoli ↔ Ischia Porto / Casamicciola', time:'~80–90 min (Pozzuoli is shorter)', cost:'Cheaper than a hydrofoil', note:'Takes cars and large luggage. A useful backup when hydrofoils are full or late.' },
   { icon:'🚌', name:'EAV island buses', route:'Circular lines CS (anti-clockwise, fastest Porto → Forio) and CD (clockwise)', time:'Porto → Forio ~20–30 min', cost:'~€1.70–2.20 single · day pass ~€5.10 · 3-day ~€11', note:'Buy at tabacchi or kiosks and validate on board. Roughly every 15–20 min by day. Frequency drops late at night.' },
   { icon:'🚕', name:'Taxi / micro-taxi', route:'Anywhere on Ischia', time:'10–35 min', cost:'~€15–40 depending on distance', note:'Agree the fare or ask for the meter before leaving. Pre-book for early morning and for airport-ferry transfers.' },
-  { icon:'🚐', name:'Private minibus / driver (NCC)', route:'Ischia Porto ↔ villa; Naples ↔ Pompeii/Rome', time:'Door to door', cost:'Quote per vehicle', note:'Best for 10–30 people. Ask the villa host for a trusted local driver.' },
+  { icon:'🚐', name:'Private minibus / driver (NCC)', route:'Ischia Porto ↔ villa; Naples ↔ Pompeii/Rome', time:'Door to door', cost:'Quote per vehicle', note:'Best for 25 people (e.g. four 8-seat vans or two 16-seat minibuses). Ask the villa host for a trusted local driver.' },
   { icon:'🚆', name:'Circumvesuviana', route:'Napoli Garibaldi ↔ Pompei Scavi–Villa dei Misteri (Sorrento line)', time:'~35–40 min', cost:'~€3.50–4', note:'Frequent, old rolling stock. Watch your bags. The tourist "Campania Express" is faster but costs ~€15.' },
   { icon:'🚄', name:'High-speed train', route:'Napoli Centrale ↔ Roma Termini (Frecciarossa, Italo)', time:'~70 min', cost:'~€20–50 booked early', note:'Reserved seating. Book 2–3 months out for the best fares.' },
   { icon:'🚇', name:'Naples metro Line 1', route:'Municipio (next to the port) ↔ Garibaldi / Napoli Centrale', time:'~10–15 min', cost:'~€1.50–2', note:'Easy hop from the ferry terminal to the train station.' }
 ];
 const groupTips = [
-  'Taxis seat only 4 people. For 10–30 guests, pre-book minibuses (8–16 seats) or a coach for airport/port runs.',
+  'Taxis seat only 4 people. For 25 guests, that is 7 taxis — pre-book minibuses (8–16 seats) or a coach for airport/port runs.',
   'Stagger group departures on the Pompeii and Rome days and agree a meeting point and time at the Molo Beverello terminal.',
   'Create a shared WhatsApp group with an "organizer on each leg" and share live location during transfers.',
   'Buy ferry tickets together online. Operators may offer group rates. Ask Alilauro/SNAV for groups of 10+.',
@@ -497,7 +557,7 @@ const weddingTimeline = [
 ];
 const weddingChecks = [
   'Confirm legal approach (home-country legal + symbolic villa ceremony vs. Italian civil ceremony) and paperwork deadlines',
-  'Written permission from the villa owner for an event with 10–30 guests (capacity, noise curfew, insurance)',
+  'Written permission from the villa owner for an event with 25 guests (capacity, noise curfew, insurance)',
   'Wedding planner or local coordinator booked',
   'Caterer or chef booked (menu, allergies, drinks, staff count)',
   'Photographer / videographer booked',
@@ -602,14 +662,15 @@ createApp({
     const checks = reactive(saved.checks || {});
     const ceremony = ref(saved.ceremony || '14:00');
     const weddingDay = ref(saved.weddingDay || 'Fri Sep 24');
-    const groupSize = ref(saved.groupSize || 20);
+    const groupSize = ref((saved.v >= 2 && saved.groupSize) ? saved.groupSize : 25);
+    const villaCost = ref((saved.v >= 2 && saved.villaCost !== undefined) ? saved.villaCost : 7800);
     const priority = ref(saved.priority || 'balanced');
     const hourValue = ref(saved.hourValue ?? 20);
     const prices = reactive(saved.prices || {});
     const picks = reactive(saved.picks || {});
     const copied = ref(false);
 
-    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ dark: dark.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value, groupSize: groupSize.value, priority: priority.value, hourValue: hourValue.value, prices, picks }));
+    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ v: 2, dark: dark.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value, groupSize: groupSize.value, villaCost: villaCost.value, priority: priority.value, hourValue: hourValue.value, prices, picks }));
     const setPrice = (l, o, v) => { const n = parseFloat(v); if (isNaN(n)) delete prices[l + ':' + o]; else prices[l + ':' + o] = n; save(); };
     const resetPicks = () => { Object.keys(picks).forEach(k => delete picks[k]); save(); };
 
@@ -691,8 +752,8 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
 
     return { tab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
-      groupSize, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
-      transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
+      groupSize, villaCost, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
+      serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
 </script>
