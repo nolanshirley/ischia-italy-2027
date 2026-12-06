@@ -84,6 +84,11 @@
       </div>
       <p class="text-sm">{{ day.summary }}</p>
 
+      <div v-if="day.bestWay" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🧭" style="background:rgba(14,116,144,.11);border:1px solid var(--border)">
+        <p class="font-black accent">🧭 Best way to travel today (for {{ groupSize }} people)</p>
+        <p>{{ day.bestWay }}</p>
+      </div>
+
       <div v-if="day.legs.length" class="space-y-2">
         <div class="flex items-center gap-2 flex-wrap">
           <label class="text-xs font-bold muted">{{ day.startLabel }}</label>
@@ -105,6 +110,17 @@
           </li>
         </ol>
         <p class="text-xs muted">🏁 Final arrival: <b>{{ finalTime(day) }}</b> · {{ day.endNote }}</p>
+      </div>
+
+      <div v-if="day.explore && day.explore.length" class="rounded-xl p-3 space-y-2" style="border:1px solid var(--border)">
+        <p class="font-black text-xs">🎟️ Things to explore &amp; attraction prices today</p>
+        <div v-for="ex in day.explore" :key="ex.name" class="flex items-start justify-between gap-2 text-xs border-b pb-1.5 last:border-b-0 last:pb-0" style="border-color:var(--border)">
+          <div>
+            <p class="font-extrabold">{{ ex.icon }} {{ ex.name }}</p>
+            <p class="muted text-[11px]">{{ ex.note }}</p>
+          </div>
+          <span class="chip whitespace-nowrap flex-shrink-0">{{ ex.price }}</span>
+        </div>
       </div>
 
       <div v-if="day.tips && day.tips.length" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🍋" style="background:rgba(14,116,144,.08)">
@@ -291,6 +307,24 @@
       </div>
     </div>
 
+    <!-- Group Rates & Best Option Per Leg -->
+    <div class="card motif-card p-4 space-y-2.5" data-motif="🏷️" style="border-color:var(--accent)">
+      <div>
+        <h3 class="font-black text-base">🏷️ Group rates (for {{ groupSize }} people) &amp; best pick per leg</h3>
+        <p class="text-xs muted">Yes — <b>slow ferries, hydrofoils, high-speed trains, and airlines all offer group rates for 25 people</b>, but none show up on standard online checkout. Email or call their group desk (<i>Ufficio Gruppi</i>).</p>
+      </div>
+      <div class="space-y-1.5">
+        <div v-for="g in groupRates" :key="g.leg" class="rounded-xl p-2.5 space-y-0.5" style="border:1px solid var(--border)">
+          <div class="flex items-baseline justify-between gap-2 flex-wrap">
+            <p class="font-extrabold text-xs">{{ g.icon }} {{ g.leg }}</p>
+            <span class="chip" :class="{on: g.yes}">{{ g.badge }}</span>
+          </div>
+          <p class="text-xs"><b>Best pick:</b> {{ g.best }}</p>
+          <p class="text-xs muted">{{ g.how }}</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Legs -->
     <div v-for="L in optLegs" :key="L.id" class="card p-4 space-y-2">
       <div class="flex items-start justify-between gap-2">
@@ -465,86 +499,125 @@ const fmt = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 
 /* ---------- itinerary data ---------- */
 const days = [
   { id:'d1', short:'Wed 22', emoji:'🛬', motif:'🚤', date:'Wednesday, Sept 22', title:'Arrive Naples → Ischia', startLabel:'Flight lands at NAP at:', defaultStart:'14:00',
-    summary:'Land at Naples (NAP), take a taxi to the port, hop a hydrofoil to Ischia and settle in at the villa. Keep dinner simple tonight.',
+    summary:'Land at Naples (NAP) after your Tuesday night flight from Indianapolis, transfer to the port, cross to Ischia Porto, and settle into the Fiaiano villa.',
+    bestWay:'1) Pre-booked 8- or 16-seat minibuses (or 7 fixed-fare €24 taxis) from NAP → Naples port. 2) Slow ferry (Medmar/Caremar from Porta di Massa w/ Ufficio Gruppi discount) is BEST with big suitcases — cheaper (~€14 before group rate) and huge luggage space; use hydrofoil (Molo Beverello) only if landing tight on time. 3) Pre-booked minibuses from Ischia Porto → Fiaiano villa (12–15 min).',
     legs:[
       { icon:'🛂', label:'Deplane, passport control and bags', mins:50, note:'Allow longer if the flight is full or has several passport lines.' },
-      { icon:'🚕', label:'Taxi NAP → Molo Beverello (ferry port)', mins:30, cost:'Fixed fare about €24 per taxi', note:'Say "tariffa predefinita" and use the official queue. A taxi seats 4, so 25 people need 7 taxis or 2–4 pre-booked minibuses. Alibus (about €5 each) also runs from the airport to the port area.' },
-      { icon:'⏳', label:'Buy tickets and board (buffer)', mins:35, note:'Buy online in advance if possible. Hydrofoils run roughly hourly in Sept.', verify:true },
-      { icon:'⛴️', label:'Hydrofoil Naples (Molo Beverello) → Ischia Porto', mins:55, cost:'About €22–25 per person', note:'Operators: Alilauro, SNAV (about 50–65 min depending on the Ischia port).', verify:true },
+      { icon:'🚕', label:'Taxi / minibus NAP → Naples port (Porta di Massa or Molo Beverello)', mins:30, cost:'Fixed taxi €24/car or pre-booked minibuses', note:'Say "tariffa predefinita" for official taxis (7 cars for 25 people). Porta di Massa = slow ferries (best for suitcases); Molo Beverello = fast hydrofoils.' },
+      { icon:'⏳', label:'Buy/redeem group tickets and board (buffer)', mins:35, note:'Email Medmar/Caremar/Alilauro Ufficio Gruppi ahead of time for 25-person group rates.', verify:true },
+      { icon:'⛴️', label:'Ferry or Hydrofoil Naples → Ischia Porto', mins:55, cost:'~€14 slow ferry / ~€22–25 hydrofoil (ask for group rate)', note:'Hydrofoil: 50–60 min. Slow ferry (Medmar/Caremar): 80–90 min with easy luggage decks and lower group fares.', verify:true },
       { icon:'🚐', label:'Ischia Porto → Fiaiano villa (Pineta di Fiaiano)', mins:15, cost:'Official taxi baseline ~€22 or pre-booked minibus', note:'Only ~4–5 km uphill from Ischia Porto! Ask the villa host to pre-book minibuses for 25 people + luggage, or use Bus Line 6 (176, 15–18 min) if traveling light.' }
     ],
     endNote:'Welcome dinner at the villa in the Fiaiano pine hills. Ask your host to arrange a chef or take-away.',
-    tips:['Depart Indianapolis (IND) on Tuesday evening, Sept 21 (overnight transatlantic) to arrive at Naples (NAP) on Wednesday, Sept 22.','Book the hydrofoil only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto (closest port!).','If your flight is late, the last Naples → Ischia sailings leave around 21:00–21:55 in Sept.'] },
+    explore:[
+      { icon:'🌲', name:'Pineta di Fiaiano & Belvedere overlook', price:'Free', note:'Steps from your villa — stretch your legs in the cool pine forest with views of the Aragonese Castle & Mt. Vesuvius.' },
+      { icon:'🧗', name:'Indiana Park Ischia (Adventure Park)', price:'€15–€22', note:'Right next door! Treetop ropes & zipline trails (~2.5 hrs, safety gear included) if you arrive early with energy to burn.' },
+      { icon:'🏰', name:'Ischia Ponte & Aragonese Castle stroll', price:'Free / €15 inside', note:'Only 10–12 min downhill by taxi (~€18–22). Great sunset aperitivo spot on arrival night (castle closes early evening).' }
+    ],
+    tips:['Depart Indianapolis (IND) on Tuesday evening, Sept 21 (overnight transatlantic) to arrive at Naples (NAP) on Wednesday, Sept 22.','Book the ferry only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto (closest port!).','If your flight is late, the last Naples → Ischia sailings leave around 21:00–21:55 in Sept.'] },
 
   { id:'d2', short:'Thu 23', emoji:'⛵', motif:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave Fiaiano villa at:', defaultStart:'08:30',
-    summary:'Morning sailing lesson out of Forio while the wind is gentle, a long seaside lunch, then Citara or Maronti beach in the afternoon.',
+    summary:'Morning beginner sailing lesson out of Forio while the sea is calm, seaside lunch, then Citara beach & Poseidon thermal pools (or Maronti beach) in the afternoon.',
+    bestWay:'Pre-book two 16-seat minibuses (or 3–4 eight-seat vans) for the loop: Fiaiano → Forio port (25 min) → Citara Beach/Poseidon (10 min) → Fiaiano (25–30 min). Public bus from Fiaiano to Forio takes ~50 min with a transfer at Ischia Porto, so group vans save nearly 1.5 hrs.',
     legs:[
-      { icon:'🚐', label:'Fiaiano villa → Forio port sailing school', mins:25, cost:'Taxi ~€30–32 or pre-booked minibus', note:'~9–11 km across the island. By public bus, take Line 6 to Ischia Porto then CS to Forio (~50 min total), so a minibus is much faster for the group.' },
-      { icon:'⛵', label:'Beginner sailing lesson / intro session', mins:180, note:'Most intro lessons are 2.5–3.5 hours. Book multiple boats if the group is large.' },
+      { icon:'🚐', label:'Fiaiano villa → Forio port sailing school', mins:25, cost:'Taxi ~€30–32 or pre-booked minibus', note:'~9–11 km across the island. Pre-booked vans beat the 50-min two-bus transfer (Line 6 + CS).' },
+      { icon:'⛵', label:'Beginner sailing lesson / intro session', mins:180, note:'Most intro lessons are 2.5–3.5 hours. Split 25 people across multiple boats or mix sailing + beach/thermal park.' },
       { icon:'🍝', label:'Lunch by the water in Forio', mins:75 },
-      { icon:'🚕', label:'Forio port → Citara Beach (or Maronti)', mins:15, cost:'Taxi ~€12–18 or bus ~€2' },
-      { icon:'🏖️', label:'Beach, swim and spritz', mins:210, note:'Rent loungers at a lido (about €10–25 per person). Citara sits right next to Poseidon Thermal Gardens.' },
+      { icon:'🚕', label:'Forio port → Citara Beach / Poseidon (or Maronti)', mins:15, cost:'Taxi ~€12–18 or minibus' },
+      { icon:'🏖️', label:'Beach, swim, thermal pools & spritz', mins:210, note:'Citara Beach sits right beside Poseidon Thermal Gardens. Rent lido loungers (~€10–25) or use free public sand.' },
       { icon:'🚐', label:'Beach → Fiaiano villa', mins:25, cost:'Taxi ~€30–35 (from Citara) or ~€25–30 (from Maronti)' }
     ],
     endNote:'Sunset aperitivo at the Fiaiano villa terrace overlooking the pine forest and bay.',
-    tips:['Book the school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Bonus right next door: Indiana Park Ischia (ziplines & treetop ropes) is steps from your villa for anyone who prefers land adventures!'] },
+    explore:[
+      { icon:'⛵', name:'Beginner sailing (Yacht Club Vela.it / Punta Imperatore / Skippered sail)', price:'~€50–€100 pp', note:'Book 2–3 months ahead for group boats out of Forio port; confirm English instruction.' },
+      { icon:'♨️', name:'Poseidon Thermal Gardens (Citara)', price:'€50 full / €45 half-day', note:'20+ terraced thermal sea pools right beside Citara Beach. Half-day runs 1:00–7:00 PM (kids 4–11 half price; 0–3 free).' },
+      { icon:'🏖️', name:'Citara or Maronti Beach lidos', price:'Free / €10–€25 lounger', note:'Free public sand sections available; lidos include lounger + umbrella + showers.' },
+      { icon:'⛪', name:'Chiesa del Soccorso (Forio)', price:'Free', note:'Iconic whitewashed clifftop church 5 min walk from Forio port — unbeatable golden-hour views.' }
+    ],
+    tips:['Book the sailing school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Anyone skipping sailing can hang out at Indiana Park Ischia next door (€15–€22) or start early at Poseidon Thermal Gardens!'] },
 
   { id:'wedding', short:'Fri 24', emoji:'💍', motif:'🥂', date:'Friday, Sept 24', title:'Wedding at the villa (ceremony time TBD)', startLabel:'', defaultStart:'10:00',
-    summary:'Wedding day at the Fiaiano villa. The ceremony is planned for early afternoon (time still TBD, so adjust it in the Wedding tab). The timeline and vendor checklist are in the Wedding tab.',
-    legs:[], endNote:'', tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Because Fiaiano sits up in the hills off the main coastal strip, pre-book late-night shuttles or taxis for any guests/vendors leaving after 22:00.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
+    summary:'Wedding day at the Fiaiano villa! Early-afternoon ceremony (exact time TBD — adjust it in the Wedding tab) followed by aperitivo, dinner, and dancing.',
+    bestWay:'Stay on the island all day (zero ferry trips!). If any guests or vendors stay off-site or leave after 22:00, pre-book local minibuses or Radio Taxi Ischia (+39 081 992550) in advance — street taxis in hillside Fiaiano are scarce after 22:00 and carry a night surcharge.',
+    legs:[], endNote:'',
+    explore:[
+      { icon:'🏰', name:'Aragonese Castle (morning stroll / photo op)', price:'€15 adult (€6 ages 10–18)', note:'10–12 min downhill from Fiaiano — stunning backdrop for morning coffee or bridal/couple portraits.' },
+      { icon:'🌲', name:'Pineta di Fiaiano & Indiana Park', price:'Free / €15–€22 ropes', note:'Right next to the villa if guests want a shaded walk or quick treetop adventure before getting ready.' },
+      { icon:'🥂', name:'Villa Ceremony, Aperitivo & Reception', price:'Private villa', note:'Full customizable day-of schedule & 16-item vendor checklist in the Wedding tab.' }
+    ],
+    tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Because Fiaiano sits up in the hills off the main coastal strip, pre-book late-night shuttles or taxis for any guests/vendors leaving after 22:00.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
 
   { id:'d3', short:'Sat 25', emoji:'🏛️', motif:'🍋', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'07:00',
-    summary:'Quick 15-min hop down to Ischia Porto for the morning hydrofoil, Circumvesuviana train to Pompeii, 3–4 hours at the ruins, and back to Fiaiano.',
+    summary:'Quick 15-min hop down to Ischia Porto, cross to Naples, explore the ruins of Pompeii for 3–4 hours, and return to Fiaiano before dinner.',
+    bestWay:'1) Pre-booked minibuses Fiaiano → Ischia Porto (15 min). 2) Fast hydrofoil (Alilauro/SNAV/Caremar w/ group rate, 55 min) so you maximize ruins time. 3) On the mainland: BUDGET = Metro Line 1 (Municipio→Garibaldi, €1.50–2) + Circumvesuviana Sorrento line (€3.50–4, 40 min); EASIEST FOR 25 = pre-booked private coach/minibuses waiting right at Naples port (~40 min door-to-door, skips pickpocket crowds). Leave Pompeii by ~18:30 to comfortably catch the last Ischia ferry!',
     legs:[
       { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Taxi ~€22 or pre-booked minibus (Bus Line 6: 15–18 min)' },
       { icon:'⏳', label:'Ticket/boarding buffer', mins:30, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', verify:true },
-      { icon:'🚕', label:'Molo Beverello → Napoli Garibaldi (Circumvesuviana)', mins:25, cost:'Taxi ~€12–15 or metro Line 1 from Municipio ~€1.50–2', note:'Walking takes about 30 min. Metro Line 1 (Municipio → Garibaldi) is the easy option. Groups can use a minibus.' },
-      { icon:'🚆', label:'Circumvesuviana → Pompei Scavi–Villa dei Misteri', mins:40, cost:'~€3.50–4 pp', note:'Take the Sorrento line (not the Poggiomarino line). Trains run every ~30 min, so buy tickets at the station kiosks and validate them.', verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp (ask for group rate)', verify:true },
+      { icon:'🚕', label:'Molo Beverello → Napoli Garibaldi (or direct coach)', mins:25, cost:'Metro Line 1 ~€1.50–2 or private minibus', note:'Metro Line 1 (Municipio → Garibaldi) is simple; private coach/minibuses from the port go straight to Pompeii in ~40 min.' },
+      { icon:'🚆', label:'Circumvesuviana → Pompei Scavi–Villa dei Misteri', mins:40, cost:'~€3.50–4 pp', note:'Take the Sorrento line (NOT Poggiomarino). Runs every ~30 min; validate paper tickets before boarding.', verify:true },
       { icon:'🚶', label:'Walk to the Porta Marina entrance + security', mins:15 },
-      { icon:'🏛️', label:'Explore Pompeii (Forum, Lupanar, Villa dei Misteri, amphitheatre)', mins:210, cost:'Entry ~€22 pp (verify; timed tickets recommended)', note:'Book timed entry online. Guided tours for groups need advance booking. Bring water and a hat, as there is little shade.' },
-      { icon:'🍕', label:'Late lunch/refuel near the site', mins:50 },
+      { icon:'🏛️', label:'Explore Pompeii (Forum, Amphitheatre, Lupanar, Villa of the Mysteries)', mins:210, cost:'€20 Express / €25 Plus (book timed tickets)', note:'Pompeii Plus (€25) adds the famous Villa of the Mysteries + shuttle. Hire a licensed guide + headsets (~€15–25/pp split 25 ways). Bring water & hat.' },
+      { icon:'🍕', label:'Late lunch / Neapolitan pizza near the site', mins:50 },
       { icon:'🚆', label:'Pompei Scavi → Napoli Garibaldi (Circumvesuviana)', mins:40, cost:'~€3.50–4', verify:true },
-      { icon:'🚕', label:'Garibaldi → Molo Beverello', mins:25, cost:'Taxi ~€12–15 or metro' },
+      { icon:'🚕', label:'Garibaldi → Molo Beverello', mins:25, cost:'Metro ~€1.50–2 or taxi ~€12–15' },
       { icon:'⏳', label:'Boarding buffer', mins:30, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Naples → Ischia Porto', mins:55, cost:'~€22–25 pp', verify:true },
+      { icon:'⛴️', label:'Hydrofoil / Ferry Naples → Ischia Porto', mins:55, cost:'~€22–25 pp (last boats ~21:00–21:55)', verify:true },
       { icon:'🚐', label:'Ischia Porto → Fiaiano villa', mins:15, cost:'Taxi ~€22 or pre-booked minibus' }
     ],
-    endNote:'Target: back at the Fiaiano villa for dinner. Check the last hydrofoil BEFORE you book your return slot.',
-    tips:['Ticket-check: Pompeii is typically open 09:00–19:00 (last entry about 17:30 in Sept).','Fast alternative for 25 people: private minibuses/coach waiting at Naples port to Pompeii and back.','Pickpockets target the Circumvesuviana. Keep bags in front.'] },
+    endNote:'Target: back at the Fiaiano villa for dinner. Check the last hydrofoil/ferry BEFORE you book your return slot.',
+    explore:[
+      { icon:'🏛️', name:'Pompeii Express (Main Ancient City)', price:'€20 adult', note:'Covers the Forum, Amphitheatre, Lupanar, House of the Faun, thermal baths & plaster casts (EU 18–24: €2).' },
+      { icon:'🎨', name:'Pompeii Plus (City + Villa of the Mysteries)', price:'€25 adult', note:'Recommended! Adds the vivid frescoes at Villa of the Mysteries, Villa of Diomedes & site shuttle.' },
+      { icon:'🎧', name:'Private Licensed Group Guide + Headsets', price:'~€15–€25 pp', note:'~€350–€500 split across 25 people — turns 3.5 hrs of ruins into an unforgettable story without getting lost.' },
+      { icon:'🍕', name:'Lunch outside Porta Marina / Piazza Esedra', price:'€12–€20 pp', note:'Grab Neapolitan pizza, lemon granita, and fresh cold water right outside the exit gate.' }
+    ],
+    tips:['Pompeii is typically open 09:00–19:00 (last entry ~17:30 in Sept). Pre-book timed tickets on the official TicketOne / pompeiisites.org site.','Leave Pompeii by ~18:30 so you are never sweating the last Naples → Ischia ferry (~21:00–21:55).','Pickpockets actively target the Circumvesuviana train — wear crossbody bags in front, or book a private coach from Naples port for peace of mind.'] },
 
   { id:'d5', short:'Sun 26', emoji:'🏺', motif:'🍹', date:'Sunday, Sept 26', title:'Rome day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'06:00',
-    summary:'A long but doable day: quick 15-min ride from Fiaiano to the first hydrofoil, high-speed train to Rome, a classic highlights loop, then back to Ischia.',
+    summary:'An epic, walkable highlights loop in Rome: early hydrofoil, 70-min high-speed train, Colosseum → Forum → Trevi → Pantheon → Piazza Navona, and back to Ischia.',
+    bestWay:'1) Pre-booked minibuses Fiaiano → Ischia Porto (15 min) for the earliest ~06:30–07:00 hydrofoil. 2) Metro Line 1 (Municipio→Garibaldi, 15 min) to Napoli Centrale. 3) High-speed train (Trenitalia Offerta Gruppi = 30% off Base for 10+, or Italo Group = guaranteed seats together!). 4) In Rome, take Metro Line B (Termini → Colosseo, €1.50), then WALK the flat classic loop (Colosseum → Forum → Trevi → Pantheon → Piazza Navona). HARD RETURN CUTOFF: board a train out of Roma Termini by ~18:00–18:30 to make the last ~21:00–21:55 Ischia ferry!',
     legs:[
       { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Pre-booked minibus / taxi (~€22 + night fee before 06:00)' },
       { icon:'⏳', label:'Ticket/boarding buffer (first sailing)', mins:25, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp', note:'Confirm that an early-morning sailing exists for the date.', verify:true },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (Molo Beverello)', mins:55, cost:'~€22–25 pp (group rate)', note:'Confirm earliest Sunday sailing in late Sept.', verify:true },
       { icon:'🚇', label:'Molo Beverello → Napoli Centrale', mins:25, cost:'Metro Line 1 to Garibaldi ~€1.50–2 or taxi ~€12–15' },
       { icon:'⏳', label:'Station buffer', mins:20 },
-      { icon:'🚄', label:'Frecciarossa/Italo Napoli Centrale → Roma Termini', mins:70, cost:'~€20–50 pp if booked early, more last-minute', note:'Book seats in advance on Trenitalia or Italo (reserved seating). Groups of 10+ can request group fares.', verify:true },
-      { icon:'🚇', label:'Termini → Colosseum (metro Line B)', mins:20, cost:'~€1.50' },
-      { icon:'🏛️', label:'Colosseum / Forum / Trevi / Pantheon loop', mins:360, cost:'Colosseum+Forum ~€18–24 (book timed entry)', note:'Sept 26 is the last Sunday of the month, so state museums and sites may be free or very crowded. Vatican Museums are open and free that day, with huge queues. Verify before planning.' },
-      { icon:'🍝', label:'Dinner in Rome', mins:75 },
-      { icon:'🚇', label:'Return to Termini', mins:20 },
-      { icon:'🚄', label:'Train Roma Termini → Napoli Centrale', mins:70, cost:'~€20–50 pp', verify:true },
-      { icon:'🚇', label:'Napoli Centrale → Molo Beverello', mins:25 },
-      { icon:'⛴️', label:'Last ferry/hydrofoil Naples → Ischia Porto', mins:55, note:'⚠️ Leave Roma Termini by ~18:00–18:30 to make the last ~21:00–21:55 Ischia crossing.', verify:true },
+      { icon:'🚄', label:'Frecciarossa / Italo: Napoli Centrale → Roma Termini', mins:70, cost:'~€20–50 pp (Trenitalia 30% group off / Italo 10+)', note:'Book group seats together 2–3 months ahead. 70-min ride beats highway traffic hands down.', verify:true },
+      { icon:'🚇', label:'Roma Termini → Colosseum (Metro Line B)', mins:20, cost:'€1.50 pp' },
+      { icon:'🏛️', label:'Walkable Rome Loop: Colosseum → Forum → Trevi → Pantheon → Piazza Navona', mins:360, cost:'€18 Colosseum/Forum + €7 Pantheon', note:'Good news: Sept 26 is the LAST Sunday (NOT 1st Sunday), so Colosseum, Forum & Pantheon are normal pre-bookable tickets! Skip Vatican Museums (free on last Sunday = 2–3+ hr walk-in queues).' },
+      { icon:'🍝', label:'Early dinner near Piazza Navona / Campo de\' Fiori', mins:75 },
+      { icon:'🚇', label:'Taxi / Metro back to Roma Termini', mins:20 },
+      { icon:'🚄', label:'Train Roma Termini → Napoli Centrale (leave by ~18:00–18:30!)', mins:70, cost:'~€20–50 pp', verify:true },
+      { icon:'🚇', label:'Napoli Centrale → Naples Port (Metro Line 1 / Taxi)', mins:25 },
+      { icon:'⛴️', label:'Last ferry/hydrofoil Naples → Ischia Porto', mins:55, note:'⚠️ Last public boats leave ~21:00–21:55 (Caremar/Medmar). Leave Termini by ~18:00–18:30 to keep a 90-min safety buffer.', verify:true },
       { icon:'🚐', label:'Ischia Porto → Fiaiano villa', mins:15, cost:'Pre-booked minibus / taxi (~€22 + night fee after 22:00)' }
     ],
     endNote:'This is a ~15.5 hr day. Plan the return around the LAST ferry (~21:00–21:55), not the last train.',
-    tips:['Safer option for the group: book the return train for a time that reaches Naples at least 90 minutes before the last Ischia ferry.','Alternative: private driver/coach Naples ↔ Rome (~2–2.5 hr each way) takes the train risk away for 25 people.','Skip the Vatican if time is tight. The classic loop (Colosseum, Forum, Trevi, Pantheon, Piazza Navona) is walkable.'] },
+    explore:[
+      { icon:'🏟️', name:'Colosseum + Roman Forum + Palatine Hill', price:'€18 std / €24 Arena', note:'Normal paid timed entry on Sept 26 (last Sunday). Book 30 days ahead on ticketing.colosseo.it!' },
+      { icon:'🏛️', name:'The Pantheon', price:'€7 adult (under 18 free)', note:'15–20 min walk from the Forum. Pre-book timed slot to skip the afternoon line.' },
+      { icon:'⛲', name:'Trevi Fountain, Piazza Navona & Spanish Steps', price:'Free', note:'All linked by an easy 20-min flat stroll through historic lanes — grab gelato along the way.' },
+      { icon:'⚠️', name:'Vatican Museums & Sistine Chapel (SKIP on day trip)', price:'Free last Sun (huge lines)', note:'Free 09:00–14:00 (last entry 12:30), walk-in only with 2–3+ hr queues. Save for another trip!' }
+    ],
+    tips:['Book Trenitalia Offerta Gruppi (30% off Base for 10+) or Italo Group (adjoining seats + free name changes) 2–3 months ahead.','Leave Roma Termini no later than ~18:00–18:30 so you reach Naples with ~90 min buffer before the last Ischia ferry.','Skip the Vatican Museums on Sept 26 — free last-Sunday queues will eat half your day.'] },
 
   { id:'d6', short:'Mon 27', emoji:'🧳', motif:'🚤', date:'Monday, Sept 27', title:'Depart', startLabel:'Flight departs NAP at:', defaultStart:'14:00', reverse:true,
-    summary:'The schedule counts backwards from your flight time. Being only 15 min from Ischia Porto gives you a smoother departure morning.',
+    summary:'The schedule counts backwards from your flight time. Being only 15 min from Ischia Porto gives you a calm departure morning.',
+    bestWay:'1) Pre-booked minibuses Fiaiano → Ischia Porto (15 min) with all suitcases. 2) Fast hydrofoil (55 min) OR slow ferry (80–90 min, easier for 25 suitcases — just leave 35 min earlier!). 3) Pre-booked minibuses (or 7 fixed-fare €24 taxis) Naples port → NAP Airport (30 min). Aim to arrive at NAP 2.5 hrs before international flights.',
     legs:[
       { icon:'🚐', label:'Fiaiano villa → Ischia Porto', mins:15, cost:'Pre-booked minibus or taxi (~€22)' },
       { icon:'⏳', label:'Buffer + ticket check', mins:35, verify:true },
-      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples', mins:55, cost:'~€22–25 pp', verify:true },
-      { icon:'🚕', label:'Molo Beverello → NAP', mins:30, cost:'Fixed fare ~€24 per taxi' },
+      { icon:'⛴️', label:'Hydrofoil Ischia Porto → Naples (or slow ferry +30 min)', mins:55, cost:'~€14 slow / ~€22–25 hydrofoil', verify:true },
+      { icon:'🚕', label:'Naples Port → NAP Airport', mins:30, cost:'Fixed fare €24/taxi or pre-booked minibuses' },
       { icon:'🛂', label:'Check-in + security (international)', mins:120 }
     ],
     endNote:'Buon viaggio! Times above are computed to arrive early for check-in.',
-    tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 on departure day unless you take the very first hydrofoil.'] }
+    explore:[
+      { icon:'🥐', name:'Espresso & sfogliatella at Ischia Porto', price:'€3–€6', note:'Grab one last warm Neapolitan pastry by the harbor before boarding.' },
+      { icon:'🍋', name:'Limoncello & local ceramics', price:'€10–€25', note:'Pack bottles inside checked luggage (or buy duty-free after security at NAP).' }
+    ],
+    tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 PM on departure day unless you take the very first hydrofoil (~06:30).'] }
 ];
 
 /* ---------- exact routes from Fiaiano villa (Pineta di Fiaiano / Adventure Park) ---------- */
@@ -657,13 +730,13 @@ const weddingChecks = [
 
 /* ---------- eat & soak ---------- */
 const eats = [
-  { icon:'♨️', name:'Poseidon Thermal Gardens (Citara)', text:'Over 20 thermal pools at different temperatures, set in terraced gardens by the sea. A signature Ischia experience.', tip:'Buy tickets in advance for groups and go in the afternoon for sunset.' },
+  { icon:'♨️', name:'Poseidon Thermal Gardens (Citara · €50 full / €45 half-day)', text:'Over 20 thermal pools at different temperatures, set in terraced gardens by the sea. Half-day runs 1:00–7:00 PM (kids 4–11 half price; 0–3 free).', tip:'Buy tickets in advance for 25 people and pair with Thursday afternoon after sailing.' },
   { icon:'🌿', name:'Negombo Park (Lacco Ameno)', text:'Botanical garden with thermal pools, sculptures and a private beach, a more tranquil, garden-like spa day.', tip:'Open seasonally. Check Sept hours and group rates.' },
   { icon:'🌋', name:'Cavascura / Sorgeto hot springs', text:'Natural hot springs and rock pools by the sea near Sant\'Angelo and Panza.', tip:'Wear water shoes. Access can involve steps or a short boat ride.' },
   { icon:'🐇', name:'Must-try local dishes', text:'Coniglio all\'ischitana (Ischian-style rabbit), spaghetti alle vongole, fresh fish and seafood, pizza, lemon desserts, and limoncello.', tip:'Ask your villa host for the best family-run trattoria nearby and reserve early for 10+.' },
   { icon:'🌅', name:'Sunset spots', text:'Forio\'s Chiesa del Soccorso, Sant\'Angelo\'s viewpoints, and Citara beach all face west for golden-hour views.' },
-  { icon:'🌲', name:'Indiana Park Ischia (Right next door!)', text:'Ziplines, treetop ropes courses and shaded walking trails right inside Pineta di Fiaiano — literally steps from your villa.', tip:'Fun casual hangout for guests with spare time on arrival or wedding morning.' },
-  { icon:'🏰', name:'Aragonese Castle (Ischia Ponte)', text:'Medieval castle on a rocky islet reached by a causeway, only 10–12 min downhill from Fiaiano, with panoramic views of the bay.', tip:'Allow 2 hours, and wear comfortable shoes.' }
+  { icon:'🌲', name:'Indiana Park Ischia (Right next door! · €15–€22)', text:'Ziplines, treetop ropes courses and shaded walking trails right inside Pineta di Fiaiano — literally steps from your villa (~2.5 hrs w/ safety gear).', tip:'Fun casual hangout for guests with spare time on arrival or wedding morning.' },
+  { icon:'🏰', name:'Aragonese Castle (Ischia Ponte · €15 adult)', text:'Medieval castle on a rocky islet reached by a causeway, only 10–12 min downhill from Fiaiano (€12 ages 70+, €6 ages 10–18, free under 10).', tip:'Allow 2 hours, and wear comfortable shoes.' }
 ];
 
 /* ---------- pack & phrases ---------- */
@@ -705,6 +778,16 @@ const flightOptsDef = [
   { id:'fco-train', name:'Fly into Rome (IND → FCO) + Train to Naples', short:'Rome FCO + Train', hub:'IND → Hub → FCO + Rail', priceUsd:920, hrs:15.0, est:true, note:'Sept IND↔FCO averages $750–$1,100 plus ~$60 RT for Leonardo Express + Frecciarossa (~2.5 hrs extra transit). Usually pricier and slower than 1-stop to NAP unless Rome runs a steep group sale.' }
 ];
 
+/* ---------- group rates cheat sheet (25 people) ---------- */
+const groupRates = [
+  { icon:'✈️', leg:'Flights (IND ↔ NAP)', yes:true, badge:'YES · 10+ seats', best:'United via Newark (EWR) or American via PHL (1-stop)', how:'Call United Groups, American Group & Meeting Travel, Delta Group Travel, or Aer Lingus Groups. Locks one fare w/ small deposit + free name swaps until ~30–60 days before departure.' },
+  { icon:'🛳️', leg:'Slow Ferries (Medmar & Caremar)', yes:true, badge:'YES · Ufficio Gruppi', best:'BEST on Arrival (Wed) & Departure (Mon) with big suitcases', how:'20–25+ passengers qualify for custom discounted tariffs + simplified group ticketing (+ possible organizer comp). Email their Ufficio Gruppi with exact dates/times (not automated online).' },
+  { icon:'⛴️', leg:'Fast Hydrofoils (Alilauro, SNAV, Caremar)', yes:true, badge:'YES · Ufficio Gruppi', best:'BEST on Pompeii (Sat) & Rome (Sun) day trips (saves 60+ min RT)', how:'All three offer custom 20–25+ group quotes via email/group office. Great for light day-packs when every minute on the mainland counts.' },
+  { icon:'🚄', leg:'Rome High-Speed Trains (Trenitalia / Italo)', yes:true, badge:'YES · 30% off / 10+', best:'Trenitalia Offerta Gruppi (30% off Base) or Italo Group (seats together)', how:'Trenitalia gives 30% off full Base fare for 10+ passengers; Italo gives custom 10+ quotes with guaranteed adjoining seats & free name changes before departure.' },
+  { icon:'🚐', leg:'Airport ↔ Port & Ischia Transfers (NCC / Minibuses)', yes:true, badge:'Flat vehicle rate', best:'Pre-booked 16-seat minibuses (2 vans) or 8-seat vans (4 vans)', how:'Natural group discount vs 7 taxis — keeps 25 people + suitcases together on Fiaiano\'s hillside roads and handles early-morning / post-22:00 wedding runs.' },
+  { icon:'🚆', leg:'Naples Metro, Circumvesuviana & Ischia EAV Buses', yes:false, badge:'NO group discount', best:'Private coach for Pompeii (easiest) or flat €3.50–4 train (cheapest)', how:'Flat per-rider tickets only (Ischia EAV offers €5.10 day pass / €11 3-day pass). Fine for small outings; tough to squeeze 25 people onto Bus Line 6 at once.' }
+];
+
 /* ---------- transport optimizer data (price = € ; est:true means rough estimate, get a quote) ---------- */
 const optLegsDef = [
   { id:'airport', icon:'✈️', title:'Naples airport (NAP) ↔ Naples ferry port', uses:2, when:'Arrival Wed 22 and departure Mon 27.', opts:[
@@ -713,8 +796,8 @@ const optLegsDef = [
     { id:'van', name:'Private minibus (pre-booked)', unit:'veh', price:90, cap:8, time:30, est:true, note:'Typical range is €70–120 per 8-seat van. Best for groups, as you load once and go straight to the dock.' }
   ]},
   { id:'ferry', icon:'⛴️', title:'Naples port ↔ Ischia Porto (crossing)', uses:6, when:'Arrive, depart, plus Pompeii and Rome days (2 crossings each).', opts:[
-    { id:'hydro', name:'Hydrofoil (Alilauro / SNAV)', unit:'pp', price:24, cap:50, time:55, est:false, note:'About €22–25 and 50–65 min. Ask the operators about group rates for 10+.' },
-    { id:'slow', name:'Slow ferry (Medmar / Caremar)', unit:'pp', price:14, cap:50, time:90, est:true, note:'Cheaper and good for luggage, but ~80–90 min. Departs from a different Naples dock.' },
+    { id:'hydro', name:'Hydrofoil (Alilauro / SNAV / Caremar)', unit:'pp', price:24, cap:50, time:55, est:false, note:'~€22–25 (50–65 min). YES to group rates — email Ufficio Gruppi for 25 people! Best for Pompeii & Rome day trips.' },
+    { id:'slow', name:'Slow ferry (Medmar / Caremar)', unit:'pp', price:14, cap:50, time:90, est:true, note:'YES to group rates (email Ufficio Gruppi for 25 people!). Cheaper, huge luggage decks — best for Arrival & Departure days.' },
     { id:'boat', name:'Private boat transfer', unit:'veh', price:900, cap:12, time:50, est:true, note:'Door-to-door by sea, flexible with late returns. Usually €600–1,200 per boat. Great fallback if you miss the last ferry.' }
   ]},
   { id:'villa', icon:'🏡', title:'Ischia Porto ↔ Fiaiano villa (Pineta di Fiaiano)', uses:6, when:'Every ferry arrival and departure (~4–5 km uphill).', opts:[
@@ -728,7 +811,7 @@ const optLegsDef = [
     { id:'van', name:'Private minibus / driver (NCC)', unit:'veh', price:130, cap:8, time:45, est:true, note:'Typical €100–180 per van each way. Door to Pompeii and you can wait for the return.' }
   ]},
   { id:'rome', icon:'🏺', title:'Naples ↔ Rome (Sun 26)', uses:2, when:'Outbound and return on the Rome day.', opts:[
-    { id:'train', name:'Metro + high-speed train', unit:'pp', price:37, cap:50, time:110, est:false, note:'~€35 avg for the train (€20–50 if booked early) plus metro. Check for group fares for 10+.' },
+    { id:'train', name:'Metro + high-speed train (Trenitalia / Italo)', unit:'pp', price:37, cap:50, time:110, est:false, note:'YES to group rates: Trenitalia Offerta Gruppi = 30% off Base (10+); Italo 10+ = adjoining seats + free name swaps. Book 2–3 months early.' },
     { id:'van', name:'Private van with driver', unit:'veh', price:400, cap:8, time:150, est:true, note:'Roughly €350–500 per van each way (about 2–2.5 hrs). Removes train and last-ferry risk.' }
   ]}
 ];
@@ -878,7 +961,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     return { tab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
       groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
-      fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
+      groupRates, fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
 </script>
