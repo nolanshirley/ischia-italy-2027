@@ -27,7 +27,7 @@
   .dark .chip.on { color:#04202a; }
   .verify { background:#fef3c7; color:#78350f; border:1px solid #f59e0b; border-radius:.5rem; padding:.1rem .45rem; font-size:.65rem; font-weight:800; }
   .dark .verify { background:#451a03; color:#fde68a; }
-  input[type=time], input[type=text] { background:transparent; border:1px solid var(--border); border-radius:.6rem; padding:.35rem .5rem; color:var(--fg); }
+  input[type=time], input[type=text], input[type=number] { background:transparent; border:1px solid var(--border); border-radius:.6rem; padding:.35rem .5rem; color:var(--fg); }
 
   /* bottom nav w/ iPhone safe area */
   .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:50; background:var(--card); border-top:1px solid var(--border);
@@ -151,6 +151,91 @@
     <div class="card p-4 space-y-2">
       <h3 class="font-black">🧳 Luggage and ferries</h3>
       <p class="text-xs" v-for="t in luggageTips" :key="t">• {{ t }}</p>
+    </div>
+  </section>
+
+  <!-- ================= TRANSPORT OPTIMIZER ================= -->
+  <section v-if="tab==='opt'" class="space-y-4">
+    <div class="card p-4 space-y-3">
+      <h2 class="text-xl font-black">🧮 Transport optimizer</h2>
+      <p class="text-xs muted">Set your group size and priority. Every leg compares the options by total cost and time. Tap an option to choose it, and type in real quotes as you collect them (they save on this device).</p>
+      <div class="flex items-center gap-3 flex-wrap">
+        <label class="text-xs font-bold muted">Group size</label>
+        <button class="chip" @click="groupSize=Math.max(1,groupSize-1); save()">−</button>
+        <input type="number" min="1" max="60" v-model.number="groupSize" @change="save()" class="w-16 text-center" />
+        <button class="chip" @click="groupSize=Math.min(60,groupSize+1); save()">+</button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-bold muted">Priority</span>
+        <button class="chip" :class="{on: priority==='cost'}" @click="priority='cost'; save()">💰 Cheapest</button>
+        <button class="chip" :class="{on: priority==='time'}" @click="priority='time'; save()">⏱️ Fastest</button>
+        <button class="chip" :class="{on: priority==='balanced'}" @click="priority='balanced'; save()">⚖️ Balanced</button>
+      </div>
+      <div v-if="priority==='balanced'" class="flex items-center gap-2 text-xs">
+        <label class="muted font-bold">Value of one person's hour (€)</label>
+        <input type="number" min="0" v-model.number="hourValue" @change="save()" class="w-20 text-center" />
+      </div>
+    </div>
+
+    <!-- Trip totals -->
+    <div class="card p-4 space-y-2" style="border-color:var(--accent)">
+      <h3 class="font-black">📊 Whole-trip transport total (your picks)</h3>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div><p class="text-2xl font-black accent">€{{ Math.round(tripTotals.total) }}</p><p class="text-[10px] muted font-bold uppercase">Group total</p></div>
+        <div><p class="text-2xl font-black accent">€{{ Math.round(tripTotals.total / groupSize) }}</p><p class="text-[10px] muted font-bold uppercase">Per person</p></div>
+        <div><p class="text-2xl font-black accent">{{ (tripTotals.mins/60).toFixed(1) }}h</p><p class="text-[10px] muted font-bold uppercase">Transit / person</p></div>
+      </div>
+      <p class="text-xs muted">Cheapest possible: <b>€{{ Math.round(tripTotals.cheapest) }}</b> · Fastest possible: <b>{{ (tripTotals.fastestMins/60).toFixed(1) }}h</b>. Switching your picks changes the numbers live.</p>
+      <button class="chip" @click="resetPicks()">Reset picks to recommended</button>
+    </div>
+
+    <!-- Legs -->
+    <div v-for="L in optLegs" :key="L.id" class="card p-4 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-black text-sm">{{ L.icon }} {{ L.title }}</h3>
+        <span class="chip">×{{ L.uses }} on trip</span>
+      </div>
+      <p class="text-xs muted">{{ L.when }}</p>
+      <div v-for="o in L.rows" :key="o.id" @click="picks[L.id]=o.id; save()"
+           class="rounded-xl p-3 space-y-1 cursor-pointer" :style="{border: o.selected ? '2px solid var(--accent)' : '1px solid var(--border)', background: o.selected ? 'rgba(14,116,144,.08)' : 'transparent'}">
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="font-extrabold text-sm">{{ o.name }}</p>
+          <p class="text-sm font-black accent whitespace-nowrap">€{{ Math.round(o.total) }} <span class="text-[10px] muted">group</span></p>
+        </div>
+        <div class="flex items-center gap-1 flex-wrap text-[11px]">
+          <span class="chip">€{{ o.pp.toFixed(1) }} / person</span>
+          <span class="chip">{{ o.time }} min</span>
+          <span class="chip" v-if="o.unit==='veh'">{{ o.vehicles }} vehicle{{ o.vehicles>1?'s':'' }} (seats {{ o.cap }})</span>
+          <span v-if="o.isCheapest" class="chip on">💰 cheapest</span>
+          <span v-if="o.isFastest" class="chip on">⏱️ fastest</span>
+          <span v-if="o.isBest" class="chip on">⭐ recommended</span>
+          <span v-if="o.est" class="verify">estimate: get a quote</span>
+          <span v-else class="chip">published fare</span>
+        </div>
+        <p class="text-xs muted">{{ o.note }}</p>
+        <div class="flex items-center gap-2 text-xs" @click.stop>
+          <label class="muted font-bold">Your quote / price {{ o.unit==='veh' ? 'per vehicle' : 'per person' }} (€)</label>
+          <input type="number" min="0" step="0.5" :value="o.price" @input="setPrice(L.id, o.id, $event.target.value)" class="w-20 text-center" />
+        </div>
+      </div>
+      <p class="text-xs">✅ Your pick costs <b>€{{ Math.round(L.pick.total) }}</b> one way for the group, <b>€{{ Math.round(L.pick.total * L.uses) }}</b> over the trip<span v-if="L.saving > 0"> and saves <b>€{{ Math.round(L.saving) }}</b> vs the priciest option</span>.</p>
+    </div>
+
+    <!-- Research checklist -->
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">🔎 Quote-gathering checklist (do these first)</h3>
+      <label v-for="c in quoteChecks" :key="c" class="flex items-start gap-2 text-xs">
+        <input type="checkbox" v-model="checks['q:'+c]" @change="save()" class="mt-0.5" /> <span>{{ c }}</span>
+      </label>
+      <p class="text-xs muted">{{ doneCount('q:', quoteChecks) }} / {{ quoteChecks.length }} done</p>
+    </div>
+
+    <!-- Quote email -->
+    <div class="card p-4 space-y-2">
+      <h3 class="font-black">✉️ Copy-paste quote request</h3>
+      <p class="text-xs muted">Send to local drivers (NCC), the villa host, or ferry group desks. It includes your current group size.</p>
+      <textarea readonly rows="12" class="w-full text-xs p-2 rounded-lg" style="background:transparent;border:1px solid var(--border);color:var(--fg)">{{ quoteEmail }}</textarea>
+      <button class="btn px-3 py-2 text-sm" @click="copyQuote()">{{ copied ? '✅ Copied!' : '📋 Copy text' }}</button>
     </div>
   </section>
 
@@ -480,6 +565,43 @@ const phrases = [
   ['Auguri!','Congratulations / best wishes!']
 ];
 
+/* ---------- transport optimizer data (price = € ; est:true means rough estimate, get a quote) ---------- */
+const optLegsDef = [
+  { id:'airport', icon:'✈️', title:'Naples airport (NAP) ↔ Naples ferry port', uses:2, when:'Arrival Wed 22 and departure Mon 27.', opts:[
+    { id:'taxi', name:'Official taxis (fixed fare)', unit:'veh', price:24, cap:4, time:30, est:false, note:'Fixed fare ~€24 per taxi (ask for "tariffa predefinita"). Fits 4 people with bags, so big groups need many cars.' },
+    { id:'alibus', name:'Alibus airport shuttle', unit:'pp', price:5, cap:50, time:45, est:false, note:'Cheapest. Runs to the port area on a fixed schedule, so luggage and waiting are the trade-off.' },
+    { id:'van', name:'Private minibus (pre-booked)', unit:'veh', price:90, cap:8, time:30, est:true, note:'Typical range is €70–120 per 8-seat van. Best for groups, as you load once and go straight to the dock.' }
+  ]},
+  { id:'ferry', icon:'⛴️', title:'Naples port ↔ Ischia Porto (crossing)', uses:6, when:'Arrive, depart, plus Pompeii and Rome days (2 crossings each).', opts:[
+    { id:'hydro', name:'Hydrofoil (Alilauro / SNAV)', unit:'pp', price:24, cap:50, time:55, est:false, note:'About €22–25 and 50–65 min. Ask the operators about group rates for 10+.' },
+    { id:'slow', name:'Slow ferry (Medmar / Caremar)', unit:'pp', price:14, cap:50, time:90, est:true, note:'Cheaper and good for luggage, but ~80–90 min. Departs from a different Naples dock.' },
+    { id:'boat', name:'Private boat transfer', unit:'veh', price:900, cap:12, time:50, est:true, note:'Door-to-door by sea, flexible with late returns. Usually €600–1,200 per boat. Great fallback if you miss the last ferry.' }
+  ]},
+  { id:'villa', icon:'🏡', title:'Ischia Porto ↔ villa', uses:6, when:'Every ferry arrival and departure.', opts:[
+    { id:'taxi', name:'Ischia taxis / micro-taxis', unit:'veh', price:25, cap:4, time:25, est:true, note:'About €15–40 per car depending on the village. Scarce in the early morning, so pre-book.' },
+    { id:'van', name:'Villa-host minibus / NCC driver', unit:'veh', price:70, cap:8, time:25, est:true, note:'Ask your host. Local drivers often quote flat rates and know the narrow roads.' },
+    { id:'bus', name:'EAV island bus', unit:'pp', price:2.2, cap:50, time:45, est:false, note:'About €1.70–2.20 each. Only practical for light luggage and a villa near a bus stop.' }
+  ]},
+  { id:'pompeii', icon:'🏛️', title:'Naples port ↔ Pompeii (Sat 25)', uses:2, when:'Outbound and return on the Pompeii day.', opts:[
+    { id:'train', name:'Metro + Circumvesuviana train', unit:'pp', price:5.7, cap:50, time:65, est:false, note:'~€1.70 metro + ~€4 train. The cheapest option, but trains are crowded and pickpocket-prone.' },
+    { id:'taxi', name:'Taxis (Naples port → Pompeii)', unit:'veh', price:90, cap:4, time:45, est:true, note:'Rough estimate per car. Agree the fare beforehand.' },
+    { id:'van', name:'Private minibus / driver (NCC)', unit:'veh', price:130, cap:8, time:45, est:true, note:'Typical €100–180 per van each way. Door to Pompeii and you can wait for the return.' }
+  ]},
+  { id:'rome', icon:'🏺', title:'Naples ↔ Rome (Sun 26)', uses:2, when:'Outbound and return on the Rome day.', opts:[
+    { id:'train', name:'Metro + high-speed train', unit:'pp', price:37, cap:50, time:110, est:false, note:'~€35 avg for the train (€20–50 if booked early) plus metro. Check for group fares for 10+.' },
+    { id:'van', name:'Private van with driver', unit:'veh', price:400, cap:8, time:150, est:true, note:'Roughly €350–500 per van each way (about 2–2.5 hrs). Removes train and last-ferry risk.' }
+  ]}
+];
+const quoteChecks = [
+  'Ask the villa host for a trusted local minibus / NCC driver and a flat-rate quote (Ischia Porto ↔ villa)',
+  'Email Alilauro and SNAV group desks for 10+ passenger fares and luggage rules',
+  'Request 2–3 private-driver (NCC) quotes: NAP ↔ port, Naples ↔ Pompeii, Naples ↔ Rome',
+  'Check Trenitalia / Italo for group fares and open booking dates for Sept 26',
+  'Get a private boat quote as a late-return backup',
+  'Compare totals here, pick per leg, and lock deposits (cancellation terms!)',
+  'Share the final plan with all guests (meeting point + last-ferry cutoff)'
+];
+
 /* ---------- app ---------- */
 createApp({
   setup() {
@@ -493,8 +615,63 @@ createApp({
     const ceremony = ref(saved.ceremony || '14:00');
     const weddingDay = ref(saved.weddingDay || 'Fri Sep 24');
     const toast = ref('');
+    const groupSize = ref(saved.groupSize || 20);
+    const priority = ref(saved.priority || 'balanced');
+    const hourValue = ref(saved.hourValue ?? 20);
+    const prices = reactive(saved.prices || {});
+    const picks = reactive(saved.picks || {});
+    const copied = ref(false);
 
-    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ dark: dark.value, ambient: ambient.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value }));
+    const save = () => localStorage.setItem('ischia2027', JSON.stringify({ dark: dark.value, ambient: ambient.value, starts, checks, ceremony: ceremony.value, weddingDay: weddingDay.value, groupSize: groupSize.value, priority: priority.value, hourValue: hourValue.value, prices, picks }));
+    const setPrice = (l, o, v) => { const n = parseFloat(v); if (isNaN(n)) delete prices[l + ':' + o]; else prices[l + ':' + o] = n; save(); };
+    const resetPicks = () => { Object.keys(picks).forEach(k => delete picks[k]); save(); };
+
+    const optLegs = computed(() => {
+      const N = Math.max(1, groupSize.value || 1);
+      return optLegsDef.map(L => {
+        const rows = L.opts.map(o => {
+          const key = L.id + ':' + o.id;
+          const price = prices[key] ?? o.price;
+          const vehicles = o.unit === 'veh' ? Math.ceil(N / o.cap) : 0;
+          const total = o.unit === 'veh' ? vehicles * price : N * price;
+          const score = priority.value === 'cost' ? total
+            : priority.value === 'time' ? o.time * N + total / 1000
+            : total + (o.time / 60) * N * (hourValue.value || 0);
+          return { ...o, price, est: o.est && prices[key] === undefined, vehicles, total, pp: total / N, score };
+        });
+        const minOf = f => rows.reduce((a, b) => (f(b) < f(a) ? b : a));
+        const cheapest = minOf(r => r.total), fastest = minOf(r => r.time), best = minOf(r => r.score);
+        rows.forEach(r => { r.isCheapest = r.id === cheapest.id; r.isFastest = r.id === fastest.id; r.isBest = r.id === best.id; r.selected = (picks[L.id] || best.id) === r.id; });
+        const pick = rows.find(r => r.selected);
+        const maxTotal = Math.max(...rows.map(r => r.total));
+        return { ...L, rows, pick, saving: (maxTotal - pick.total) * L.uses, cheapest, fastest };
+      });
+    });
+    const tripTotals = computed(() => ({
+      total: optLegs.value.reduce((s, L) => s + L.pick.total * L.uses, 0),
+      mins: optLegs.value.reduce((s, L) => s + L.pick.time * L.uses, 0),
+      cheapest: optLegs.value.reduce((s, L) => s + L.cheapest.total * L.uses, 0),
+      fastestMins: optLegs.value.reduce((s, L) => s + L.fastest.time * L.uses, 0)
+    }));
+    const quoteEmail = computed(() => `Subject: Group transport quote, Ischia, Sept 22–27, 2027
+
+Hello,
+
+We are a group of ${groupSize.value} staying at a private villa on Ischia from Wednesday Sept 22 to Monday Sept 27, 2027, and would like a quote for the following (please include vehicle size, luggage allowance, wait time, deposit and cancellation terms):
+
+1) Wed Sept 22: Naples airport (NAP) → Naples ferry port (Molo Beverello), then Ischia Porto → villa
+2) Fri Sept 24: villa wedding, shuttles for guests if needed (late return after ~23:00)
+3) Sat Sept 25: Naples port → Pompeii Scavi and return (about 6 hours on site)
+4) Sun Sept 26: Naples → Rome day trip and return (return before the last Ischia ferry)
+5) Mon Sept 27: villa → Ischia Porto, then Naples port → NAP
+
+Please quote per vehicle and in total, in euros, in English if possible. Thank you!`);
+    const copyQuote = async () => {
+      try { await navigator.clipboard.writeText(quoteEmail.value); } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = quoteEmail.value; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      copied.value = true; setTimeout(() => { copied.value = false; }, 2000);
+    };
     const applyTheme = () => document.documentElement.classList.toggle('dark', dark.value);
     applyTheme();
 
@@ -536,16 +713,18 @@ createApp({
     };
 
     const navs = [
-      { id:'plan', e:'🗓️', t:'Plan' }, { id:'move', e:'🚦', t:'Transport' }, { id:'sail', e:'⛵', t:'Sailing' },
+      { id:'plan', e:'🗓️', t:'Plan' }, { id:'move', e:'🚦', t:'Transport' }, { id:'opt', e:'🧮', t:'Optimize' }, { id:'sail', e:'⛵', t:'Sailing' },
       { id:'beach', e:'🏖️', t:'Beaches' }, { id:'wedding', e:'💍', t:'Wedding' }, { id:'eat', e:'🍝', t:'Eat+Soak' }, { id:'pack', e:'🎒', t:'Pack' }
     ];
 
     return { tab, dayIdx, days, day, dark, ambient, starts, checks, ceremony, weddingDay, toast, floaters, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, pop, save, applyTheme, window,
+      groupSize, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
       transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
 </script>
 </body>
 </html>
+
 
