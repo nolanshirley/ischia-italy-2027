@@ -674,20 +674,24 @@
         <textarea rows="2" v-model.trim="rsvp.note" placeholder="Share a wish, a question, or a song that will get you on the villa dance floor!" class="w-full text-sm"></textarea>
       </div>
 
-      <!-- Error / Offline Fallback Banner -->
+      <!-- Error / Activation / Offline Fallback Banner -->
       <div v-if="rsvpStatus === 'error'" class="rounded-xl p-3 text-xs space-y-2" style="background:rgba(245,158,11,.16);border:1px solid #f59e0b">
         <p class="font-black">⚠️ {{ rsvpError }}</p>
-        <p>No worries — you can send your RSVP directly using your email app or copy it below:</p>
+        <p class="muted">You can complete sending right now with one click below (Direct Form Submit also triggers the one-time FormSubmit activation email to <b>{{ rsvpNotifyEmail }}</b> — check Spam/Junk if needed):</p>
         <div class="flex flex-wrap gap-2">
-          <a :href="rsvpMailtoHref" class="btn px-3 py-1.5 text-xs inline-block">📧 Open Pre-filled Email</a>
+          <button type="button" class="btn px-3 py-1.5 text-xs" @click="submitRsvpDirect()">🚀 Direct Form Submit</button>
+          <a :href="rsvpMailtoHref" class="chip inline-block">📧 Open Email App</a>
           <button type="button" class="chip" @click="copyRsvpSummary()">{{ rsvpCopied ? '✅ Copied!' : '📋 Copy RSVP text' }}</button>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
-        <button type="submit" class="btn px-5 py-2.5 text-sm w-full sm:w-auto" :disabled="rsvpStatus === 'sending'">
-          {{ rsvpStatus === 'sending' ? '⏳ Sending RSVP...' : '💌 Send RSVP to Hannah & Noland' }}
-        </button>
+        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+          <button type="submit" class="btn px-5 py-2.5 text-sm flex-1 sm:flex-none" :disabled="rsvpStatus === 'sending'">
+            {{ rsvpStatus === 'sending' ? '⏳ Sending RSVP (up to 12s)...' : '💌 Send RSVP to Hannah & Noland' }}
+          </button>
+          <button v-if="rsvpStatus === 'sending'" type="button" class="chip" @click="cancelRsvpSend()">Cancel</button>
+        </div>
         <p class="text-[11px] muted">Delivered to <b>{{ rsvpNotifyEmail }}</b></p>
       </div>
     </form>
@@ -1243,42 +1247,84 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
       await copyTextFallback(url);
       inviteLinkCopied.value = true; setTimeout(() => { inviteLinkCopied.value = false; }, 2200);
     };
+    let rsvpAbort = null;
+    const buildRsvpFields = () => ({
+      _subject: `Ischia 2027 RSVP: ${rsvp.name} (${rsvp.attending === 'yes' ? 'YES' : 'NO'})`,
+      _replyto: rsvp.email,
+      _template: 'table',
+      _captcha: 'false',
+      Response: rsvp.attending === 'yes' ? 'Joyfully Accepts' : 'Regretfully Declines',
+      Name: rsvp.name,
+      Email: rsvp.email,
+      Flight_Plan: rsvp.attending === 'yes' ? rsvp.flightPlan : 'N/A',
+      Day_Trips: (rsvp.attending === 'yes' && groupedSelected(0).length) ? groupedSelected(0).join(', ') : 'None selected',
+      Island_Fun: (rsvp.attending === 'yes' && groupedSelected(1).length) ? groupedSelected(1).join(', ') : 'None selected',
+      Food_And_Villa_Vibes: (rsvp.attending === 'yes' && groupedSelected(2).length) ? groupedSelected(2).join(', ') : 'None selected',
+      Trip_Ideas: (rsvp.attending === 'yes' && rsvp.tripIdeas) ? rsvp.tripIdeas : 'None',
+      Dietary_Notes: rsvp.dietary || 'None',
+      Note_Or_Song: rsvp.note || 'None'
+    });
+    const cancelRsvpSend = () => {
+      if (rsvpAbort) { rsvpAbort.abort(); rsvpAbort = null; }
+      rsvpStatus.value = 'error';
+      rsvpError.value = 'Canceled — use Direct Form Submit or Email App below.';
+    };
+    const submitRsvpDirect = () => {
+      if (!rsvp.name || !rsvp.email) return;
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `https://formsubmit.co/${RSVP_NOTIFY_EMAIL}`;
+      form.target = '_blank';
+      form.style.display = 'none';
+      const fields = buildRsvpFields();
+      fields._next = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin + window.location.pathname + '#rsvp'
+        : 'https://nolanshirley.github.io/ischia-italy-2027/#rsvp';
+      Object.entries(fields).forEach(([k, v]) => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = k; inp.value = String(v);
+        form.appendChild(inp);
+      });
+      document.body.appendChild(form);
+      form.submit();
+      form.remove();
+      localStorage.setItem('ischia2027_rsvp', JSON.stringify({ ...rsvp }));
+      rsvpStatus.value = 'sent';
+      rsvpEditing.value = false;
+    };
     const submitRsvp = async () => {
       if (!rsvp.name || !rsvp.email) return;
       rsvpStatus.value = 'sending';
       rsvpError.value = '';
-      const payload = {
-        _subject: `🍋 Ischia 2027 RSVP: ${rsvp.name} (${rsvp.attending === 'yes' ? 'YES' : 'NO'})`,
-        _replyto: rsvp.email,
-        _template: 'table',
-        _captcha: 'false',
-        Response: rsvp.attending === 'yes' ? 'Joyfully Accepts' : 'Regretfully Declines',
-        Name: rsvp.name,
-        Email: rsvp.email,
-        Flight_Plan: rsvp.attending === 'yes' ? rsvp.flightPlan : 'N/A',
-        Day_Trips: (rsvp.attending === 'yes' && groupedSelected(0).length) ? groupedSelected(0).join(', ') : 'None selected',
-        Island_Fun: (rsvp.attending === 'yes' && groupedSelected(1).length) ? groupedSelected(1).join(', ') : 'None selected',
-        Food_And_Villa_Vibes: (rsvp.attending === 'yes' && groupedSelected(2).length) ? groupedSelected(2).join(', ') : 'None selected',
-        Trip_Ideas: (rsvp.attending === 'yes' && rsvp.tripIdeas) ? rsvp.tripIdeas : 'None',
-        Dietary_Notes: rsvp.dietary || 'None',
-        Note_Or_Song: rsvp.note || 'None'
-      };
+      const fd = new FormData();
+      Object.entries(buildRsvpFields()).forEach(([k, v]) => fd.append(k, String(v)));
+      rsvpAbort = new AbortController();
+      const timer = setTimeout(() => { if (rsvpAbort) rsvpAbort.abort(); }, 12000);
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(RSVP_NOTIFY_EMAIL)}`, {
+        const res = await fetch(`https://formsubmit.co/ajax/${RSVP_NOTIFY_EMAIL}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: { 'Accept': 'application/json' },
+          body: fd,
+          signal: rsvpAbort.signal
         });
+        clearTimeout(timer);
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data.success === 'false' || data.success === false) {
-          throw new Error(data.message || 'Could not reach the email notification service.');
+          throw new Error(data.message || `Email service returned status ${res.status}.`);
         }
         localStorage.setItem('ischia2027_rsvp', JSON.stringify({ ...rsvp }));
         rsvpStatus.value = 'sent';
         rsvpEditing.value = false;
       } catch (err) {
+        clearTimeout(timer);
         rsvpStatus.value = 'error';
-        rsvpError.value = err.message || 'Email notification could not be sent right now.';
+        if (err && err.name === 'AbortError') {
+          rsvpError.value = 'FormSubmit timed out after 12 seconds (common on first-time email activation or slow servers).';
+        } else {
+          rsvpError.value = (err && err.message) || 'Email notification could not be sent right now.';
+        }
+      } finally {
+        rsvpAbort = null;
       }
     };
     const applyTheme = () => document.documentElement.classList.toggle('dark', dark.value);
@@ -1314,7 +1360,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     return { tab, goTab, dayIdx, days, day, dark, starts, checks, ceremony, weddingDay, navs,
       daysLeft, schedule, finalTime, totalHours, shift, doneCount, save, applyTheme, window,
       groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice, priority, hourValue, picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
-      rsvp, rsvpStatus, rsvpEditing, rsvpError, rsvpCopied, inviteLinkCopied, rsvpNotifyEmail, rsvpFlightOptions, rsvpInterestGroups, rsvpMailtoHref, toggleRsvpActivity, submitRsvp, copyRsvpSummary, copyInviteLink,
+      rsvp, rsvpStatus, rsvpEditing, rsvpError, rsvpCopied, inviteLinkCopied, rsvpNotifyEmail, rsvpFlightOptions, rsvpInterestGroups, rsvpMailtoHref, toggleRsvpActivity, submitRsvp, submitRsvpDirect, cancelRsvpSend, copyRsvpSummary, copyInviteLink,
       groupRates, fiaianoRoutes, serviceHours, transport, groupTips, luggageTips, sailing, sailQs, beaches, weddingTimeline, weddingChecks, eats, packing, phrases };
   }
 }).mount('#app');
