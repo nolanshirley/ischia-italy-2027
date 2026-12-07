@@ -341,7 +341,44 @@
         <button class="hdr-btn" @click="dark=!dark; applyTheme(); save()" :title="dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
           <span>{{ dark ? '☀️' : '🌙' }}</span><span class="hidden sm:inline">{{ dark ? 'Light' : 'Dark' }}</span>
         </button>
+
+        <button
+          v-if="tab !== 'rsvp'"
+          @click="goTab('rsvp')"
+          class="btn px-3 py-1.5 text-xs inline-flex items-center gap-1.5 whitespace-nowrap"
+          title="View Hannah & Noland's Invitation & RSVP"
+        >
+          <span>💌</span><span>RSVP</span>
+        </button>
+        <button
+          v-else
+          @click="goTab('plan')"
+          class="hdr-btn active"
+          title="Return to Trip Plan"
+        >
+          <span>←</span><span>Back to Trip</span>
+        </button>
       </div>
+    </div>
+
+    <!-- Clear Top-of-Page RSVP Callout Bar (navigates to existing RSVP page) -->
+    <div
+      v-if="tab !== 'rsvp'"
+      @click="goTab('rsvp')"
+      role="button"
+      tabindex="0"
+      @keydown.enter="goTab('rsvp')"
+      class="rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 flex-wrap cursor-pointer transition-all hover:opacity-95"
+      style="background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--card)) 0%, color-mix(in srgb, var(--accent2) 12%, var(--card)) 100%); border:1.5px solid color-mix(in srgb, var(--accent) 45%, var(--border))"
+    >
+      <div class="flex items-center gap-2 min-w-0 text-xs">
+        <span class="text-base leading-none flex-shrink-0">💌</span>
+        <p class="leading-snug">
+          <b class="accent">Invited to Ischia?</b>
+          <span class="muted"> View Hannah &amp; Noland's invitation and kindly RSVP by <b style="color:var(--fg)">March 1, 2027</b>.</span>
+        </p>
+      </div>
+      <span class="btn px-3 py-1 text-[11px] whitespace-nowrap">Open Invite &amp; RSVP →</span>
     </div>
 
     <!-- Collapsible Header Quick Guide Drawer (from Template) -->
@@ -352,11 +389,11 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
         <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🎨 Theme &amp; A-/A+:</b> Switch between 5 high-contrast color schemes, Light/Dark mode, and readable text sizes.</div>
-        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🍎/🗺️ Maps Toggle:</b> Pick Apple Maps or Google Maps once — every Directions button opens straight in your preferred app.</div>
-        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🆘 SOS Guide:</b> 1-tap emergency numbers (112, 118, Coast Guard 1530, Rizzoli Hospital, US Consulate Naples, Radio Taxi).</div>
+        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🍎/🗺️ Maps Toggle:</b> Pick Apple Maps or Google Maps once — every Directions &amp; Riding Route button opens in your preferred app.</div>
+        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🆘 SOS Guide:</b> Reference emergency numbers (112, 118, Coast Guard 1530, Rizzoli Hospital, US Consulate Naples, Radio Taxi).</div>
+        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🛵 Rides Tab:</b> Compare Ischia scooter/car sizes, local rental companies, US IDP/ZTL rules &amp; 1-tap turn-by-turn riding routes.</div>
         <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🏖️ Ischia &amp; 🍝 Food Voting:</b> Tap 👍 Vote on island activities &amp; restaurants to build your group favorites leaderboard!</div>
-        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>📝 Notes:</b> Save villa host phone numbers, flight confirmation codes, or reminders right on your device.</div>
-        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>💌 RSVP:</b> View Han's Canva invitation and submit your RSVP directly to Hannah &amp; Noland.</div>
+        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>💌 Top RSVP Banner:</b> Tap the RSVP bar at the top anytime to view Han's invitation and submit your RSVP.</div>
       </div>
     </div>
   </header>
@@ -1069,7 +1106,267 @@
     </template>
   </section>
 
-  <!-- ================= TAB 5: INVITATION & RSVP (FULL-SIZE CANVA EMBED · PRETTY UX FORM) ================= -->
+  <!-- ================= TAB 3: VEHICLE ACCESS · SCOOTERS, RENTALS & EXACT RIDING ROUTES ================= -->
+  <section data-tab="rides" v-if="tab==='rides'" class="space-y-4 animate-fadeIn">
+    <!-- Hero Overview -->
+    <div class="card motif-card p-4 sm:p-5 space-y-2.5" data-motif="🛵">
+      <div class="flex items-start justify-between gap-2 flex-wrap">
+        <div>
+          <p class="text-[11px] font-black uppercase tracking-[.18em] accent">Island Mobility from Pineta di Fiaiano</p>
+          <h2 class="text-xl sm:text-2xl font-black leading-tight">🛵 Scooters, Rentals &amp; Island Riding Routes</h2>
+        </div>
+        <span class="verify">🪪 U.S. Riders: Bring Physical License + AAA IDP ($20)</span>
+      </div>
+      <p class="text-xs sm:text-sm muted">
+        Renting scooters or a compact car <b>on Ischia</b> is 100% allowed for tourists (the famous April–October car ban only applies to bringing mainland cars over on the ferry). Compare engine sizes for our steep Fiaiano hills, vet local Ischia Porto &amp; Forio agencies, and launch exact turn-by-turn routes in {{ mapsProvider === 'apple' ? 'Apple Maps' : 'Google Maps' }}.
+      </p>
+    </div>
+
+    <!-- 3 Clean Sub-Tabs -->
+    <div class="sub-nav" role="tablist" aria-label="Vehicle & Riding Sections">
+      <button :class="{on: ridesSub==='routes'}" @click="ridesSub='routes'">🗺️ Exact Riding Routes</button>
+      <button :class="{on: ridesSub==='rentals'}" @click="ridesSub='rentals'">🛵 Sizes &amp; Companies</button>
+      <button :class="{on: ridesSub==='rules'}" @click="ridesSub='rules'">📋 Licenses, ZTL &amp; Parking</button>
+    </div>
+
+    <!-- SUB-TAB 1: EXACT TURN-BY-TURN ISLAND RIDING ROUTES -->
+    <template v-if="ridesSub==='routes'">
+      <!-- Route Picker Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          v-for="rt in ridingRoutes"
+          :key="rt.id"
+          @click="selectedRouteId = rt.id"
+          class="card p-3.5 text-left transition-all cursor-pointer space-y-1.5"
+          :style="{
+            borderColor: selectedRouteId === rt.id ? 'var(--accent)' : 'var(--border)',
+            boxShadow: selectedRouteId === rt.id ? '0 0 0 2px var(--accent-glow), var(--shadow-md)' : 'var(--shadow-sm)',
+            background: selectedRouteId === rt.id ? 'color-mix(in srgb, var(--accent) 8%, var(--card))' : 'var(--card)'
+          }"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <p class="font-black text-sm leading-snug">{{ rt.icon }} {{ rt.name }}</p>
+            <span class="chip text-[10px] flex-shrink-0" :class="{on: selectedRouteId === rt.id}">{{ rt.distance }}</span>
+          </div>
+          <p class="text-[11px] muted leading-snug">{{ rt.summary }}</p>
+          <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+            <span class="chip text-[10px]">⏱️ {{ rt.rideTime }}</span>
+            <span class="chip text-[10px]">⚙️ {{ rt.minCc }}</span>
+            <span class="chip text-[10px]">⛰️ {{ rt.difficulty }}</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Active Route Detailed Turn-by-Turn Card -->
+      <div v-if="activeRoute" class="card p-4 sm:p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap border-b pb-3.5" style="border-color:var(--border)">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="chip on text-[11px]">{{ activeRoute.bestFor }}</span>
+              <span class="chip text-[11px]">📏 {{ activeRoute.distance }}</span>
+              <span class="chip text-[11px]">⏱️ {{ activeRoute.rideTime }} riding</span>
+              <span class="chip text-[11px]">⚙️ {{ activeRoute.minCc }}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-black">{{ activeRoute.icon }} {{ activeRoute.name }}</h3>
+            <p class="text-xs muted">{{ activeRoute.roadString }}</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <a :href="routeMapsUrl(activeRoute)" target="_blank" rel="noopener" class="btn px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
+              <span>{{ mapsProvider === 'apple' ? '🍎' : '🗺️' }}</span>
+              <span>Launch Full Route in {{ mapsProvider === 'apple' ? 'Apple Maps' : 'Google Maps' }}</span>
+            </a>
+            <a v-if="mapsProvider === 'apple'" :href="routeMapsUrl(activeRoute, 'google')" target="_blank" rel="noopener" class="chip py-1.5 px-3 text-[11px]">
+              🗺️ Multi-Stop in Google Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- Road / Hill / ZTL Advisory Banner -->
+        <div class="rounded-xl p-3 text-xs space-y-1" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45)">
+          <p class="font-black">⚠️ Rider Notes &amp; Fuel / Parking Tip</p>
+          <p>{{ activeRoute.advisory }}</p>
+        </div>
+
+        <!-- Exact Stop-by-Stop Turn Sequence -->
+        <div class="space-y-2.5">
+          <p class="text-xs font-black uppercase tracking-wider accent">Exact Waypoints &amp; Turn Sequence (Start &amp; Finish at Fiaiano Villa)</p>
+          <div
+            v-for="(st, idx) in activeRoute.stops"
+            :key="st.place"
+            class="leg pl-3.5 py-2 pr-3 rounded-r-xl flex items-start justify-between gap-2.5 flex-wrap"
+            style="background:color-mix(in srgb, var(--bg) 70%, var(--card))"
+          >
+            <div class="space-y-0.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="rsvp-step-badge" style="width:1.4rem;height:1.4rem;font-size:.66rem">{{ idx + 1 }}</span>
+                <p class="font-black text-xs sm:text-sm">{{ st.place }}</p>
+                <span class="chip text-[10px]">{{ st.legMeta }}</span>
+              </div>
+              <p class="text-xs muted pl-7"><b>Road:</b> {{ st.road }}</p>
+              <p class="text-xs pl-7">{{ st.tip }}</p>
+            </div>
+            <a :href="mapsUrl(st.mapQuery)" target="_blank" rel="noopener" class="chip text-[11px] flex-shrink-0 self-center">
+              {{ mapsProvider === 'apple' ? '🍎' : '🗺️' }} Pin
+            </a>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- SUB-TAB 2: VEHICLE SIZES & VETTED ISCHIA RENTAL COMPANIES -->
+    <template v-if="ridesSub==='rentals'">
+      <!-- Engine Size & Vehicle Class Comparison -->
+      <div class="card p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="font-black text-base sm:text-lg">⚙️ Vehicle Sizes &amp; What Works Best on Ischia</h3>
+            <p class="text-xs muted">Late September is shoulder season — rates are ~25–35% lower than August, and 3+ day rentals discount further.</p>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            <button v-for="vf in ['All','Scooters','Cars & Quads','E-Bikes']" :key="vf" class="chip text-[11px]" :class="{on: vehicleFilter===vf}" @click="vehicleFilter=vf">{{ vf }}</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div
+            v-for="v in filteredVehicles"
+            :key="v.id"
+            class="rounded-2xl p-3.5 space-y-2 flex flex-col justify-between"
+            :style="{
+              background: v.recommended ? 'color-mix(in srgb, var(--accent) 8%, var(--card))' : 'var(--bg)',
+              border: v.recommended ? '1.5px solid var(--accent)' : '1px solid var(--border)'
+            }"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="font-black text-sm">{{ v.icon }} {{ v.name }}</p>
+                    <span v-if="v.recommended" class="verify">🏆 Best Pick for Ischia</span>
+                  </div>
+                  <p class="text-[11px] muted">{{ v.models }}</p>
+                </div>
+                <span class="font-black text-xs accent whitespace-nowrap">{{ v.rate }}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px]">
+                <span class="chip">👥 {{ v.riders }}</span>
+                <span class="chip">⛰️ {{ v.hills }}</span>
+                <span class="chip">💳 Deposit {{ v.deposit }}</span>
+              </div>
+              <p class="text-xs leading-relaxed">{{ v.verdict }}</p>
+            </div>
+            <p class="text-[11px] pt-1.5 border-t muted" style="border-color:var(--border)"><b>🪪 License:</b> {{ v.license }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vetted Local Rental Companies on Ischia -->
+      <div class="card p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="font-black text-base sm:text-lg">🏪 Local Ischia Rental Companies</h3>
+            <p class="text-xs muted">Ischia Porto agencies are 12 min downhill from our Fiaiano villa — most offer direct ferry-dock meet-and-greet or villa delivery for multi-day bookings.</p>
+          </div>
+          <button type="button" class="btn px-3.5 py-1.5 text-xs" @click="copyRentalInquiry()">
+            {{ rentalQuoteCopied ? '✅ Group Inquiry Copied!' : '📋 Copy Group Scooter Quote Msg' }}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div v-for="ag in rentalAgencies" :key="ag.name" class="rounded-2xl p-3.5 space-y-2" style="background:var(--bg);border:1px solid var(--border)">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-black text-sm">{{ ag.icon }} {{ ag.name }}</p>
+                <p class="text-[11px] accent font-bold">{{ ag.area }}</p>
+              </div>
+              <span class="chip text-[10px] whitespace-nowrap">{{ ag.delivery }}</span>
+            </div>
+            <p class="text-xs"><b>Fleet:</b> {{ ag.fleet }}</p>
+            <p class="text-xs muted">{{ ag.address }}</p>
+            <p class="text-xs">{{ ag.note }}</p>
+            <div class="flex items-center gap-2 flex-wrap pt-1">
+              <a :href="ag.url" target="_blank" rel="noopener" class="btn px-3 py-1 text-[11px]">🌐 Website</a>
+              <a :href="mapsUrl(ag.mapQuery)" target="_blank" rel="noopener" class="chip text-[11px]">
+                {{ mapsProvider === 'apple' ? '🍎' : '🗺️' }} Directions
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- SUB-TAB 3: LICENSES, IDP, ZTL CAMERAS, PARKING & PRE-RIDE CHECKLIST -->
+    <template v-if="ridesSub==='rules'">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- U.S. License & IDP -->
+        <div class="card p-4 space-y-2 text-xs">
+          <h3 class="font-black text-sm">🪪 U.S. Driver's License &amp; AAA IDP Rules</h3>
+          <p>• <b>IDP is legally mandatory in Italy:</b> Non-EU visitors must carry their physical U.S. driver's license <b>plus</b> an International Driving Permit (1949 Convention). Get it at any AAA branch in Indiana for ~$20 before flying.</p>
+          <p>• <b>50cc vs. 125cc nuance:</b> Strictly under Italian law, a standard U.S. car license (Class D) covers cars and 50cc mopeds, while <b>125cc+ legally requires a motorcycle endorsement (Class M / A1)</b>. Some local shops rent 125cc on a car license, but police/insurance can enforce the endorsement — confirm directly with the agency before booking!</p>
+          <p>• <b>Age &amp; deposit:</b> Typically 18–21+ with a physical credit card for a €150–€500 refundable hold (debit cards are often declined).</p>
+        </div>
+
+        <!-- Mainland Car Ban vs Island Rental -->
+        <div class="card p-4 space-y-2 text-xs">
+          <h3 class="font-black text-sm">⛴️ Island Rental Rules &amp; Fuel Stations</h3>
+          <p>• <b>Mainland Car Ban Myth:</b> Ischia bans non-residents from bringing Campania/mainland cars on the ferry from April–October — <b>renting scooters or cars on the island itself is completely legal</b>.</p>
+          <p>• <b>Stay on Ischia:</b> Standard rental insurance prohibits taking rented scooters/cars onto ferries off Ischia (for Pompeii &amp; Rome, walk on the ferry as foot passengers).</p>
+          <p>• <b>Fuel (Benzina):</b> Most gas stations sit along the <b>SS270</b> near Ischia Porto, Casamicciola, Barano, and Forio. Keep a €10/€20 bill handy for automated self-service (*Self*) pumps after hours, and always return at the same fuel mark.</p>
+        </div>
+      </div>
+
+      <!-- ZTL Camera Traps -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="font-black text-sm sm:text-base">📸 ZTL Camera Zones (*Varco Attivo*) &amp; Parking Color Code</h3>
+            <p class="text-xs muted">Never ride past a glowing red <b>"Varco Attivo"</b> sign — automated cameras issue €87+ tickets plus rental admin fees, and Ischia ZTLs frequently include scooters too.</p>
+          </div>
+          <span class="verify">🔴 Red Sign = DO NOT ENTER</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div v-for="z in ztlZones" :key="z.zone" class="rounded-xl p-3 space-y-1" style="background:var(--bg);border:1px solid var(--border)">
+            <p class="font-black">{{ z.icon }} {{ z.zone }}</p>
+            <p class="muted">{{ z.detail }}</p>
+          </div>
+        </div>
+
+        <!-- Parking Lines Legend -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
+          <div class="rounded-xl p-2.5" style="background:var(--bg);border:2px solid #cbd5e1">
+            <p class="font-black">⬜ White Lines = FREE</p>
+            <p class="muted text-[11px]">Free public bays (and dedicated *Moto/Scooter* white boxes — grab these first!).</p>
+          </div>
+          <div class="rounded-xl p-2.5" style="background:rgba(37,99,235,.08);border:2px solid #3b82f6">
+            <p class="font-black text-blue-700 dark:text-blue-300">🟦 Blue Lines = PAID</p>
+            <p class="muted text-[11px]">Pay at the meter or local tobacco shop (*Tabacchi*) / EasyPark app. Don't risk a ticket.</p>
+          </div>
+          <div class="rounded-xl p-2.5" style="background:rgba(245,158,11,.12);border:2px solid #eab308">
+            <p class="font-black text-amber-800 dark:text-amber-300">🟨 Yellow Lines = NO PARKING</p>
+            <p class="muted text-[11px]">Residents, loading, or disabled permits only — quick fine or instant tow!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Pre-Ride Inspection Checklist -->
+      <div class="card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-black text-sm">✅ Pickup &amp; Pre-Ride Inspection Checklist</h3>
+          <span class="chip text-[11px]">{{ doneCount('ride:', rideChecklist) }} / {{ rideChecklist.length }} done</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+          <label v-for="item in rideChecklist" :key="item" class="flex items-start gap-2 rounded-xl p-2 cursor-pointer" style="background:var(--bg);border:1px solid var(--border)">
+            <input type="checkbox" class="mt-0.5" v-model="checks['ride:' + item]" @change="save()" />
+            <span :class="{'line-through opacity-50': checks['ride:' + item]}">{{ item }}</span>
+          </label>
+        </div>
+      </div>
+    </template>
+  </section>
+
+  <!-- ================= INVITATION & RSVP PAGE (REACHED FROM TOP HEADER BANNER & DIRECT /rsvp.html LINK) ================= -->
   <section data-tab="rsvp" v-if="tab==='rsvp'" class="space-y-5 animate-fadeIn">
     <!-- Large Canva Invitation Presentation (No header above so the invite shows bigger) -->
     <div class="max-w-3xl mx-auto space-y-3">
@@ -1439,10 +1736,11 @@
         <div class="text-[11px] truncate opacity-90">{{ d.emoji }} {{ d.shortTitle }}</div>
       </button>
     </div>
-    <div class="grid grid-cols-3 gap-1.5 pt-2 border-t text-xs" style="border-color:var(--border)">
-      <button class="chip py-1.5" @click="goTab('food'); showQuickJump = false">🍝 Food</button>
-      <button class="chip py-1.5" @click="showSosModal = true; showQuickJump = false">🆘 SOS</button>
-      <button class="chip py-1.5" @click="window.scrollTo({top:0,behavior:'smooth'}); showQuickJump = false">⬆️ Top</button>
+    <div class="grid grid-cols-4 gap-1.5 pt-2 border-t text-xs" style="border-color:var(--border)">
+      <button class="chip py-1.5 px-1" @click="goTab('rides'); showQuickJump = false">🛵 Rides</button>
+      <button class="chip py-1.5 px-1" @click="goTab('rsvp'); showQuickJump = false">💌 RSVP</button>
+      <button class="chip py-1.5 px-1" @click="showSosModal = true; showQuickJump = false">🆘 SOS</button>
+      <button class="chip py-1.5 px-1" @click="window.scrollTo({top:0,behavior:'smooth'}); showQuickJump = false">⬆️ Top</button>
     </div>
   </div>
   <div class="floating-quick-fab">
@@ -1844,14 +2142,207 @@ const rsvpInterestGroups = [
   }
 ];
 
+/* ---------- Vehicle Access, Rentals & Exact Riding Routes ---------- */
+const vehicleClasses = [
+  {
+    id:'cc125', category:'Scooters', icon:'🛵', name:'125cc Scooter', recommended:true,
+    models:'Piaggio Liberty 125 · SYM Symphony 125 · Peugeot Tweet 125',
+    rate:'€28–€45 / day', riders:'1–2 riders', hills:'Handles Fiaiano & SS270 hills', deposit:'€200–€350',
+    verdict:'The island sweet spot. Large 16" wheels soak up volcanic cobblestones, easily climbs back up Via Montagna to our Fiaiano villa with 2 people, and slips past bus traffic.',
+    license:'US License + AAA IDP (Italian law requires motorcycle endorsement Class M/A1 for 125cc — check agency policy before booking).'
+  },
+  {
+    id:'cc50', category:'Scooters', icon:'🛵', name:'50cc Moped / Scooter', recommended:false,
+    models:'Piaggio Liberty 50 · Piaggio Zip 50',
+    rate:'€20–€35 / day', riders:'1 rider best', hills:'Struggles 2-up on steep hills', deposit:'€150–€250',
+    verdict:'Good budget choice for a solo rider sticking to coastal loops (Ischia Porto, Ponte, Casamicciola, Lacco Ameno). Avoid carrying a passenger up Fiaiano or Serrara mountain grades.',
+    license:'Standard US Driver’s License + AAA IDP (no motorcycle endorsement required).'
+  },
+  {
+    id:'cc150', category:'Scooters', icon:'🏍️', name:'150cc–300cc Maxi-Scooter', recommended:false,
+    models:'Honda SH 150 · Vespa GTS 300',
+    rate:'€38–€65 / day', riders:'2 riders easily', hills:'Effortless on every mountain pass', deposit:'€300–€500',
+    verdict:'Best power and suspension for experienced riders doing the full SS270 ring road or Mount Epomeo ridge two-up with zero strain.',
+    license:'Full Motorcycle Endorsement (Class M / A2 or A) + AAA IDP strictly required.'
+  },
+  {
+    id:'car', category:'Cars & Quads', icon:'🚗', name:'Compact Island Car', recommended:false,
+    models:'Fiat Panda · Fiat 500 · Smart ForTwo',
+    rate:'€45–€75 / day', riders:'2–5 seats + trunk', hills:'Easy AC climb up Fiaiano', deposit:'€300–€500',
+    verdict:'Ideal for villa grocery runs, evening dinners in nice outfits (Friday wedding blue!), or guests who prefer 4 wheels & AC. Note: most rentals are manual — reserve automatics early (+€15–€25/day).',
+    license:'Standard US Driver’s License + AAA IDP (21+ typically).'
+  },
+  {
+    id:'quad', category:'Cars & Quads', icon:'🚙', name:'Open-Top Microcar / Quad / Buggy', recommended:false,
+    models:'Citroën Ami · Fiat 500 Cabrio · 4-Wheel Quad',
+    rate:'€55–€95 / day', riders:'2 riders', hills:'Good coastal & hill cruising', deposit:'€300–€500',
+    verdict:'Super fun open-air alternative if you want the breezy island vibe without balancing on two wheels. Easy to park in tight coastal lots.',
+    license:'Standard US Driver’s License + AAA IDP (check minimum age 21+).'
+  },
+  {
+    id:'ebike', category:'E-Bikes', icon:'🚲', name:'Pedal-Assist E-Bike', recommended:false,
+    models:'Trekking / City E-Bike (250W motor)',
+    rate:'€25–€40 / day', riders:'1 rider', hills:'Turbo assist handles Fiaiano hill', deposit:'€50–€150',
+    verdict:'Zero driver’s license or IDP needed! Great backup for solo exploring down to Ischia Ponte, Barano, or Lacco Ameno while letting the battery help you climb back home.',
+    license:'No driver’s license or IDP required (helmet strongly recommended).'
+  }
+];
+
+const rentalAgencies = [
+  {
+    icon:'🏁', name:'SpeedyCar Ischia', area:'Ischia Porto (Ferry Dock)', delivery:'Port & Villa Delivery',
+    fleet:'50cc–150cc scooters, Fiat Panda/500, Smart, convertibles',
+    address:'Via Iasolino, 63, 80077 Ischia (NA)',
+    note:'Steps from the hydrofoil/ferry pier. Coordinates ferry-dock handoffs via WhatsApp and offers multi-day island delivery.',
+    url:'https://autonoleggiospeedycar.com', mapQuery:'Autonoleggio SpeedyCar Via Iasolino 63 Ischia'
+  },
+  {
+    icon:'🛵', name:'Mazzella Rent', area:'Ischia Porto (Harbor)', delivery:'Port Pickup · Delivery Ask',
+    fleet:'Piaggio Liberty 50/125, Honda SH 125/150, Fiat compact cars',
+    address:'Via Iasolino, 28, 80077 Ischia (NA)',
+    note:'Well-known harborfront family agency ~12 min downhill from our Fiaiano villa. Easy pickup right after arriving from Naples.',
+    url:'https://mazzellarent.it', mapQuery:'Mazzella Rent Via Iasolino 28 Ischia'
+  },
+  {
+    icon:'🚗', name:'Costa Bile Rent', area:'Ischia Porto', delivery:'Port & Hotel Delivery',
+    fleet:'50cc–300cc scooters, compact cars, 7–9 seat group minivans',
+    address:'Ischia Porto Area, 80077 Ischia (NA)',
+    note:'Strong option if our group wants a mix of scooters PLUS a compact car or van from a single agency.',
+    url:'https://www.costabilerent.com', mapQuery:'Costabilerent Ischia Porto'
+  },
+  {
+    icon:'🌋', name:'Noleggio Ischia (Roxy Noleggio)', area:'Serrara Fontana / South', delivery:'Island Delivery Available',
+    fleet:'50cc & 125cc scooters (Liberty / SYM), compact cars',
+    address:'Via Succhivo, 13, 80070 Serrara Fontana (NA)',
+    note:'Convenient south-side agency near Barano, Maronti & Sant’Angelo — handy for mid-trip rentals without going back to Porto.',
+    url:'https://www.noleggioischia.it', mapQuery:'Via Succhivo 13 Serrara Fontana Ischia'
+  },
+  {
+    icon:'🏖️', name:'Autonoleggio Citara', area:'Forio / Citara Beach', delivery:'West Coast Pickup',
+    fleet:'Scooters, compact cars & e-bikes',
+    address:'Via Provinciale Panza, 10, 80075 Forio d’Ischia (NA)',
+    note:'Right by Citara Beach & Poseidon Thermal Gardens — super handy on Thursday after sailing out of Forio.',
+    url:'https://www.noleggiocitara.it', mapQuery:'Autonoleggio Citara Via Provinciale Panza 10 Forio'
+  }
+];
+
+const ridingRoutes = [
+  {
+    id:'ss270-loop', icon:'🔄', name:'Full SS270 Island Ring Road (Classic Loop)',
+    distance:'35 km (22 mi)', rideTime:'1h 15m', minCc:'125cc+ Best', difficulty:'Moderate–Steep',
+    bestFor:'Best Full-Island Day Ride',
+    summary:'The iconic counter-clockwise perimeter loop linking every coastal town, Aragonese views, Forio sunset coast, and the dramatic Serrara Fontana mountain cliff road.',
+    roadString:'Via Montagna → Ischia Porto → SS270 West (Casamicciola · Lacco Ameno · Forio · Citara · Panza) → Serrara Fontana → Barano → Via Montagna',
+    advisory:'Ride counter-clockwise so the sea is on your right along the north/west coast. The climb from Panza up to Serrara Fontana is steep and winding — a 125cc+ makes this effortless two-up. Fuel up on SS270 near Ischia Porto or Forio before heading up the mountain.',
+    origin:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    destination:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    waypoints:['Ischia Porto, Italy','Lacco Ameno, Italy','Chiesa del Soccorso, Forio, Italy','Serrara Fontana, Italy','Barano d\'Ischia, Italy'],
+    stops:[
+      { place:'Start: Pineta di Fiaiano Villa', legMeta:'0 km · Start', road:'Via Montagna downhill toward Ischia Porto', tip:'Ease down the pine-lined curves in low speed; watch for oncoming Bus Line 6.', mapQuery:'Pineta di Fiaiano Barano d\'Ischia' },
+      { place:'Ischia Porto → Casamicciola → Lacco Ameno', legMeta:'10 km · ~20 min', road:'Join SS270 West along the harbor & north coast', tip:'Skip Corso Vittoria Colonna ZTL. Quick coffee/photo stop at Lacco Ameno’s famous mushroom rock (Il Fungo) — scooter bays right by the pier.', mapQuery:'Il Fungo Lacco Ameno Ischia' },
+      { place:'Forio & Chiesa del Soccorso', legMeta:'16 km · ~30 min', road:'Follow SS270 around Punta Caruso into Forio', tip:'Park in the blue/white scooter bays outside Forio’s ZTL and stroll 4 min to the bright-white cliffside church.', mapQuery:'Chiesa del Soccorso Forio Ischia' },
+      { place:'Citara Beach → Panza Switchbacks', legMeta:'21 km · ~42 min', road:'Via Giovanni Mazzella → Via Provinciale Panza (SS270)', tip:'Pass Poseidon Thermal Gardens, then climb steady hairpins out of Panza toward the south ridge.', mapQuery:'Spiaggia di Citara Forio Ischia' },
+      { place:'Belvedere di Serrara Fontana', legMeta:'27 km · ~55 min', road:'SS270 high mountain ridge', tip:'MUST-STOP panoramic terrace looking straight down over Sant’Angelo village, Capri, and the Tyrrhenian Sea!', mapQuery:'Belvedere di Serrara Fontana Ischia' },
+      { place:'Barano → Piedimonte → Return to Villa', legMeta:'35 km · ~75 min', road:'SS270 East → turn left up Via Montagna at Piedimonte', tip:'Easy 8-min climb back into the cool pine forest of Fiaiano.', mapQuery:'Pineta di Fiaiano Barano d\'Ischia' }
+    ]
+  },
+  {
+    id:'west-sunset', icon:'🌅', name:'West Coast Sunset, Sant’Angelo & Poseidon Run',
+    distance:'28 km (17 mi)', rideTime:'55 min', minCc:'125cc Rec.', difficulty:'Moderate',
+    bestFor:'Ideal Thursday Afternoon Ride',
+    summary:'Drop south through Barano to pedestrian Sant’Angelo, cruise to Citara/Poseidon, catch golden hour at Forio’s Soccorso terrace, then loop home via the north coast.',
+    roadString:'Fiaiano → Barano → Serrara → Panza → Sant’Angelo Lot → Citara / Poseidon → Forio Soccorso → SS270 North → Fiaiano',
+    advisory:'Sant’Angelo is 100% car- and scooter-free! Park in the designated scooter lot at the village entrance (~€2–€4) and walk 5 minutes down into the pastel harbor.',
+    origin:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    destination:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    waypoints:['Sant\'Angelo d\'Ischia, Italy','Giardini Poseidon Terme, Forio, Italy','Chiesa del Soccorso, Forio, Italy'],
+    stops:[
+      { place:'Fiaiano Villa → Barano → Serrara Ridge', legMeta:'9 km · ~18 min', road:'Via Montagna → SS270 South through Barano & Fontana', tip:'Scenic mountain shortcut straight to the south side of the island.', mapQuery:'Barano d\'Ischia Piazza San Rocco' },
+      { place:'Sant’Angelo Pedestrian Village Lot', legMeta:'14 km · ~28 min', road:'Via Succhivo → Via Sant’Angelo down to entrance lot', tip:'Mandatory scooter parking at the top entrance — walk down for gelato or lunch overlooking Maronti.', mapQuery:'Sant\'Angelo d\'Ischia Parking' },
+      { place:'Citara Beach & Poseidon Thermal Gardens', legMeta:'20 km · ~40 min', road:'Via Succhivo → Panza → Via Giovanni Mazzella', tip:'Dedicated scooter parking right by Poseidon’s entrance — way easier than finding a car spot.', mapQuery:'Giardini Poseidon Terme Ischia' },
+      { place:'Forio Sunset Aperitivo & North Return', legMeta:'28 km · ~55 min', road:'SS270 North through Lacco Ameno & Ischia Porto → Fiaiano', tip:'Catch sunset at Umberto a Mare or Soccorso, then ride the well-lit north coast road home.', mapQuery:'Umberto a Mare Forio Ischia' }
+    ]
+  },
+  {
+    id:'castle-coast', icon:'🏰', name:'Easy Coastal Coffee & Castle Hop (Beginner Friendly)',
+    distance:'19 km (12 mi)', rideTime:'38 min', minCc:'50cc Solo OK', difficulty:'Easy',
+    bestFor:'Best First-Timer Warmup Ride',
+    summary:'Low-stress coastal cruise with minimal steep climbing: drop to Aragonese Castle in Ischia Ponte, skim Ischia Porto, and sip espresso by the water in Lacco Ameno.',
+    roadString:'Fiaiano → Piedimonte → Ischia Ponte (Castle) → Via Alfredo De Luca (bypass Porto ZTL) → Casamicciola → Lacco Ameno → Return',
+    advisory:'Great confidence-builder before tackling mountain passes! Watch ZTL signs entering Ischia Ponte’s Via Luigi Mazzella and Ischia Porto’s Corso Vittoria Colonna — park in the white scooter bays just outside.',
+    origin:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    destination:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    waypoints:['Castello Aragonese, Ischia, Italy','Ischia Porto, Italy','Lacco Ameno, Italy'],
+    stops:[
+      { place:'Fiaiano Villa → Ischia Ponte (Aragonese Castle)', legMeta:'4.5 km · ~11 min', road:'Via Montagna → Piedimonte → Via Pontano → Piazzale Aragonese', tip:'Park in the scooter bays before the pedestrian bridge; grab a flaky sfogliatella at Bar Da Ciccio.', mapQuery:'Castello Aragonese Ischia' },
+      { place:'Ischia Porto Bypass → Casamicciola Waterfront', legMeta:'10 km · ~22 min', road:'Via Alfredo De Luca → SS270 West along the marina', tip:'Stay on the outer ring road around the port to avoid central shopping ZTL cameras.', mapQuery:'Casamicciola Terme Marina Ischia' },
+      { place:'Lacco Ameno Harbor & Il Fungo', legMeta:'12 km · ~26 min', road:'Corso Angelo Rizzoli waterfront', tip:'Flat seaside promenade perfect for gelato or aperitivo; reverse via SS270 back up Via Montagna.', mapQuery:'Corso Angelo Rizzoli Lacco Ameno Ischia' }
+    ]
+  },
+  {
+    id:'maronti-run', icon:'🏖️', name:'Maronti Beach & Nitrodi Thermal Run',
+    distance:'17 km (10.5 mi)', rideTime:'35 min', minCc:'125cc Rec.', difficulty:'Moderate',
+    bestFor:'Half-Day Beach & Lunch Loop',
+    summary:'Our closest big beach escape! Roll through Barano to the ancient Roman thermal showers of Nitrodi, then swoop down the dramatic hairpins to Maronti’s 3-km sandy bay.',
+    roadString:'Fiaiano → Barano → Buonopane (Nitrodi Springs) → Via Maronti Hairpins → Maronti Beach → Testaccio → Piedimonte → Fiaiano',
+    advisory:'Via Maronti drops fast down sweeping cliffside switchbacks with killer views — go slow on the descent and let buses take the wide apex on hairpins.',
+    origin:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    destination:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    waypoints:['Fonte delle Ninfe Nitrodi, Barano d\'Ischia, Italy','Spiaggia dei Maronti, Barano d\'Ischia, Italy'],
+    stops:[
+      { place:'Fiaiano → Barano → Fonte delle Ninfe Nitrodi', legMeta:'5 km · ~12 min', road:'Via Montagna → Barano → Via Pendio Nitrodi', tip:'Natural open-air Roman healing spring showers with terraced citrus gardens.', mapQuery:'Fonte delle Ninfe Nitrodi Barano d\'Ischia' },
+      { place:'Maronti Beach Descent & Waterfront Lunch', legMeta:'9 km · ~21 min', road:'Testaccio → Via Maronti switchbacks to beachfront', tip:'Scooter parking right near the sand; grab lunch at Bar Ristorante Emanuela or walk to Cavascura springs.', mapQuery:'Spiaggia dei Maronti Barano d\'Ischia' },
+      { place:'Climb Back via Testaccio → Fiaiano Villa', legMeta:'17 km · ~35 min', road:'Via Maronti → Testaccio → Piedimonte → Via Montagna', tip:'Quick 15-min ride back up to the villa pool.', mapQuery:'Pineta di Fiaiano Barano d\'Ischia' }
+    ]
+  },
+  {
+    id:'epomeo-ridge', icon:'🏔️', name:'Mount Epomeo Ridge & Il Focolare Winery Loop',
+    distance:'20 km (12.5 mi)', rideTime:'42 min', minCc:'125cc–150cc+', difficulty:'Steep Hills',
+    bestFor:'Cool Mountain Air & Best Views',
+    summary:'Trade beach traffic for chestnut forests, hillside vineyards, Stanley Tucci’s Trattoria Il Focolare (5 min from our villa!), and Ischia’s highest road overlook at Fontana.',
+    roadString:'Fiaiano → Cretaio (Il Focolare) → Buonopane → Fontana (Epomeo Trailhead) → Serrara Belvedere → Barano → Fiaiano',
+    advisory:'Cooler temperatures up at 450m elevation — bring a light layer if riding late afternoon. Steep grades require a 125cc+ if riding two-up.',
+    origin:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    destination:'Pineta di Fiaiano, Barano d\'Ischia, Italy',
+    waypoints:['Trattoria Il Focolare, Barano d\'Ischia, Italy','Fontana, Serrara Fontana, Italy','Belvedere di Serrara Fontana, Italy'],
+    stops:[
+      { place:'Fiaiano → Cretaio (Trattoria Il Focolare)', legMeta:'2.5 km · ~5 min', road:'Via Montagna → Via Cretajo', tip:'Literally 5 minutes from our villa — scout out the famous hillside rabbit & wine trattoria!', mapQuery:'Trattoria Il Focolare Barano d\'Ischia' },
+      { place:'Fontana Village (Mount Epomeo Trailhead)', legMeta:'10 km · ~22 min', road:'Buonopane → Via Roma into Fontana (450m elev.)', tip:'Park in Piazza Santa Maria la Sacra; optional 45-min scenic hike to the 789m summit of Mount Epomeo.', mapQuery:'Fontana Serrara Fontana Ischia' },
+      { place:'Serrara Belvedere → Barano → Fiaiano', legMeta:'20 km · ~42 min', road:'SS270 ridge → Barano → Via Montagna', tip:'Epic 360° sunset overlook before cruising 15 min home to the villa.', mapQuery:'Belvedere di Serrara Fontana Ischia' }
+    ]
+  }
+];
+
+const ztlZones = [
+  { icon:'⚓', zone:'Ischia Porto — Corso Vittoria Colonna & Riva Destra', detail:'Active evenings & peak hours (often applies to scooters too). Bypass via Via Alfredo De Luca or park at the harbor lots.' },
+  { icon:'🏰', zone:'Ischia Ponte — Via Luigi Mazzella', detail:'Camera-enforced historic lane leading to Aragonese Castle. Use the scooter bays before the gate / Piazzale Aragonese.' },
+  { icon:'🌅', zone:'Forio Historic Center & Soccorso', detail:'Pedestrian/ZTL alleys around Corso Francesco Regine. Park on the coastal Via Marina / port bays and walk 3–5 minutes.' },
+  { icon:'🚫', zone:'Sant’Angelo — 100% Pedestrian Village', detail:'Zero motor vehicles allowed inside! Park in the paid scooter/car lot at the top entrance and walk 5 min down.' }
+];
+
+const rideChecklist = [
+  'Pack physical U.S. Driver’s License + $20 AAA International Driving Permit (IDP)',
+  'Bring a physical credit card (in driver’s name) for the €150–€500 refundable deposit',
+  'Film a 30-second walkaround video of every scratch/scuff BEFORE riding off',
+  'Check both helmets fit snugly, straps lock, and visors are clean',
+  'Confirm fuel gauge level & whether to return full/matching (Unleaded = Benzina)',
+  'Test horn, turn signals, brake lights & mirrors — honk gently on blind hairpin bends',
+  'Save rental agency WhatsApp & Ischia Radio Taxi (+39 081 992550) in 📝 Notes',
+  'Never park in yellow lines or past a lit red "Varco Attivo" ZTL sign'
+];
+
 /* ---------- Vue App ---------- */
 createApp({
   setup() {
     const saved = JSON.parse(localStorage.getItem('ischia2027') || '{}');
     const tab = ref('plan');
     const islandSub = ref('vote');
+    const ridesSub = ref('routes');
     const budgetSub = ref('daily');
     const islandFilter = ref('All');
+    const vehicleFilter = ref('All');
+    const selectedRouteId = ref('ss270-loop');
+    const rentalQuoteCopied = ref(false);
     const foodArea = ref('All');
     const dayIdx = ref(0);
 
@@ -1865,7 +2356,9 @@ createApp({
     const applyRoute = () => {
       const q = new URLSearchParams(window.location.search).get('page');
       const raw = ((window.location.hash || '').replace(/^#\/?/, '') || q || '').toLowerCase();
-      if (['plan','island','food','budget','rsvp'].includes(raw)) { tab.value = raw; return; }
+      if (['plan','island','rides','food','budget','rsvp'].includes(raw)) { tab.value = raw; return; }
+      if (['scooters','vehicles','scooter'].includes(raw)) { tab.value = 'rides'; return; }
+      if (['routes','rentals','rules'].includes(raw)) { tab.value = 'rides'; ridesSub.value = raw; return; }
       if (raw === 'wedding') { tab.value = 'plan'; dayIdx.value = 2; return; }
       if (['vote','nav','sail','beach'].includes(raw)) { tab.value = 'island'; islandSub.value = raw; return; }
       if (['eat'].includes(raw)) { tab.value = 'food'; return; }
@@ -1877,6 +2370,7 @@ createApp({
     const goTab = (id, sub) => {
       tab.value = id;
       if (id === 'island' && sub) islandSub.value = sub;
+      if (id === 'rides' && sub) ridesSub.value = sub;
       if (id === 'budget' && sub) budgetSub.value = sub;
       const hashTarget = sub ? sub : id;
       if (window.location.hash !== '#' + hashTarget) history.replaceState(null, '', '#' + hashTarget);
@@ -1919,6 +2413,23 @@ createApp({
     const mapsUrl = q => mapsProvider.value === 'apple'
       ? `https://maps.apple.com/?q=${encodeURIComponent(q)}`
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    const routeMapsUrl = (rt, forceProvider) => {
+      const prov = forceProvider || mapsProvider.value;
+      if (prov === 'apple') {
+        const stops = [...(rt.waypoints || []), rt.destination].map(encodeURIComponent).join('+to:');
+        return `https://maps.apple.com/?saddr=${encodeURIComponent(rt.origin)}&daddr=${stops}&dirflg=d`;
+      }
+      const wps = (rt.waypoints || []).length ? `&waypoints=${encodeURIComponent(rt.waypoints.join('|'))}` : '';
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(rt.origin)}&destination=${encodeURIComponent(rt.destination)}${wps}&travelmode=driving`;
+    };
+    const filteredVehicles = computed(() => vehicleFilter.value === 'All' ? vehicleClasses : vehicleClasses.filter(v => v.category === vehicleFilter.value));
+    const activeRoute = computed(() => ridingRoutes.find(r => r.id === selectedRouteId.value) || ridingRoutes[0]);
+    const copyRentalInquiry = async () => {
+      const msg = `Hello! We are a wedding group staying at a villa in Pineta di Fiaiano (Barano d'Ischia) from Sept 22–27, 2027. Could you please quote a multi-day group rate for several 125cc scooters (and 1–2 compact cars), including Ischia Porto ferry pickup or Fiaiano villa delivery, helmets, insurance options, and US license/IDP requirements? Thank you!`;
+      await copyTextFallback(msg);
+      rentalQuoteCopied.value = true;
+      setTimeout(() => { rentalQuoteCopied.value = false; }, 2400);
+    };
     applyTheme();
     applyFont();
 
@@ -2177,20 +2688,21 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     const finalTime = d => { const s = schedule(d); return s.length ? s[s.length - 1].to : '—'; };
     const doneCount = (prefix, arr) => arr.filter(x => checks[prefix + x]).length;
 
-    // 5 clean, balanced mobile/iPad tabs
+    // 5 clean, balanced mobile/iPad tabs (RSVP lives prominently at the top of the page!)
     const navs = [
       { id:'plan', e:'🗓️', t:'Plan' },
       { id:'island', e:'🏖️', t:'Ischia' },
+      { id:'rides', e:'🛵', t:'Rides' },
       { id:'food', e:'🍝', t:'Food' },
-      { id:'budget', e:'🧮', t:'Budget' },
-      { id:'rsvp', e:'💌', t:'RSVP' }
+      { id:'budget', e:'🧮', t:'Budget' }
     ];
 
     return {
-      tab, islandSub, budgetSub, islandFilter, foodArea, goTab,
+      tab, islandSub, ridesSub, budgetSub, islandFilter, vehicleFilter, selectedRouteId, rentalQuoteCopied, foodArea, goTab,
       showQuickJump, showHeaderHelp, showSosModal, showThemeModal, showNotesModal, dayStripRef,
-      dayIdx, selectDay, days, day, dark, palette, palettes, fontScale, stepFont, applyTheme, mapsProvider, toggleMapsProvider, mapsUrl, scratchpad,
+      dayIdx, selectDay, days, day, dark, palette, palettes, fontScale, stepFont, applyTheme, mapsProvider, toggleMapsProvider, mapsUrl, routeMapsUrl, scratchpad,
       starts, checks, votes, votesCopied, castVote, shareMyVotes, filteredActivities, topVotedActivities, totalActivityVotes, filteredRestaurants, topVotedFood, totalFoodVotes,
+      vehicleClasses, filteredVehicles, rentalAgencies, ridingRoutes, activeRoute, ztlZones, rideChecklist, copyRentalInquiry,
       navs, daysLeft, schedule, finalTime, totalHours, doneCount, save, window,
       groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice,
       priority, hourValue, spendStyle, spendStyles, spendStyleLabel, dayCost, activeDayCost, allInTotals,
