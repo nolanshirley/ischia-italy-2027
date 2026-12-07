@@ -292,11 +292,8 @@
           <span class="chip text-[11px]" v-if="daysLeft > 0">⏳ {{ daysLeft }} days to go</span>
           <span class="chip text-[11px]" v-else>🎉 Trip time!</span>
         </div>
-        <p class="muted text-xs sm:text-sm mt-0.5" v-if="tab === 'rsvp'">
-          Hannah &amp; Noland · Sept 22–27, 2027 · Pineta di Fiaiano, Isola d'Ischia, Italy
-        </p>
-        <p class="muted text-xs sm:text-sm mt-0.5" v-else>
-          Hannah &amp; Noland · Sept 22–27, 2027 · Fiaiano (Barano) · {{ groupSize }} guests · €{{ villaCost.toLocaleString() }} villa (€{{ Math.round(villaCost / Math.max(1, groupSize)) }}/pp)
+        <p class="muted text-xs sm:text-sm mt-0.5">
+          Hannah &amp; Noland · Sept 22–27, 2027 · Pineta di Fiaiano, Barano d'Ischia · Isola d'Ischia, Italia
         </p>
       </div>
 
