@@ -157,9 +157,9 @@
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
     padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
-  @media (min-width: 768px) { body { padding-bottom: 36px; } }
+  @media (min-width: 768px) { body { padding-bottom: 56px; } }
 
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 1.1rem; box-shadow: var(--shadow-sm); transition: border-color 0.15s ease, box-shadow 0.2s ease; }
   .muted { color: var(--muted); }
@@ -254,14 +254,14 @@
   .rsvp-canva-shell { position: relative; width: 100%; margin: 0 auto; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16); border: 1px solid var(--border); background: var(--card); }
   @media (min-width: 768px) { .rsvp-canva-shell { max-width: min(100%, 540px, calc(78vh / 1.4)); max-width: min(100%, 540px, calc(78dvh / 1.4)); } }
   .rsvp-form-card { position: relative; overflow: hidden; border-radius: 1.5rem; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
-  .rsvp-form-banner { padding: 1.5rem 1.35rem 1.25rem; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--card)) 0%, color-mix(in srgb, var(--accent-2) 10%, var(--card)) 100%); border-bottom: 1px solid var(--border); }
-  @media (min-width: 640px) { .rsvp-form-banner { padding: 1.85rem 2rem 1.45rem; } }
+  .rsvp-form-banner { padding: 1.45rem 1.35rem 1.2rem; background-color: var(--card); background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--card)) 0%, color-mix(in srgb, var(--accent2) 10%, var(--card)) 100%); border-bottom: 1px solid var(--border); }
+  @media (min-width: 640px) { .rsvp-form-banner { padding: 1.75rem 2rem 1.4rem; } }
   .rsvp-section { border-radius: 1.15rem; padding: 1.15rem; background: color-mix(in srgb, var(--bg) 65%, var(--card)); border: 1px solid var(--border); transition: border-color 0.2s ease; }
   @media (min-width: 640px) { .rsvp-section { padding: 1.35rem 1.45rem; } }
   .rsvp-step-badge { width: 1.7rem; height: 1.7rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 900; background: var(--accent); color: #fff; flex-shrink: 0; box-shadow: 0 2px 8px var(--accent-glow); }
   .dark .rsvp-step-badge { color: #041d26; }
-  .rsvp-input { width: 100%; background: var(--card) !important; border: 1.5px solid var(--border) !important; border-radius: 0.85rem !important; padding: 0.72rem 0.95rem !important; font-size: 0.92rem; color: var(--fg); transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; }
-  .rsvp-input::placeholder { color: var(--muted); opacity: 0.72; }
+  .rsvp-input { width: 100%; background: var(--card) !important; border: 1.5px solid var(--border) !important; border-radius: 0.8rem !important; padding: 0.6rem 0.8rem !important; font-size: 0.8125rem; line-height: 1.45; color: var(--fg); transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; }
+  .rsvp-input::placeholder { font-size: 0.76rem; line-height: 1.45; color: var(--muted); opacity: 0.82; }
   .rsvp-input:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)) !important; }
   .rsvp-input:focus { outline: none !important; border-color: var(--accent) !important; box-shadow: 0 0 0 3.5px var(--accent-glow) !important; }
   .rsvp-radio-card { width: 100%; text-align: left; border-radius: 0.95rem; padding: 0.85rem 1rem; border: 1.5px solid var(--border); background: var(--card); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; cursor: pointer; transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -274,11 +274,11 @@
   .rsvp-interest-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: var(--card-hover); transform: translateY(-1px); }
   .rsvp-interest-card.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--card)); box-shadow: 0 3px 12px var(--accent-glow); }
   .rsvp-opt-tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.14rem 0.48rem; border-radius: 999px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
-  .rsvp-submit-btn { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; border-radius: 1rem; font-weight: 800; padding: 0.95rem 1.75rem; font-size: 0.98rem; letter-spacing: 0.01em; box-shadow: 0 8px 22px var(--accent-glow); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
-  .rsvp-submit-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 28px var(--accent-glow); }
+  .rsvp-submit-btn { background-color: var(--accent); background-image: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 78%, #020617) 100%); color: #ffffff; border: none; border-radius: 1rem; font-weight: 800; padding: 0.92rem 1.75rem; font-size: 0.95rem; letter-spacing: 0.01em; box-shadow: 0 8px 22px var(--accent-glow); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .rsvp-submit-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 12px 28px var(--accent-glow); }
   .rsvp-submit-btn:active:not(:disabled) { transform: translateY(0); }
   .rsvp-submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-  .dark .rsvp-submit-btn { color: #041d26; }
+  .dark .rsvp-submit-btn { background-color: var(--accent); background-image: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #ffffff) 100%); color: #041d26; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   @media print { .mobile-bottom-nav, .floating-quick-fab, .desktop-nav, header button { display: none !important; } }
@@ -1168,11 +1168,11 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="space-y-1.5">
               <label for="rsvp-name" class="text-xs font-extrabold flex items-center gap-1">Full Name <span class="accent">*</span></label>
-              <input id="rsvp-name" type="text" required autocomplete="name" v-model.trim="rsvp.name" placeholder="e.g. Alex Rivera" class="rsvp-input" />
+              <input id="rsvp-name" type="text" required autocomplete="name" v-model.trim="rsvp.name" placeholder="Your full name" class="rsvp-input" />
             </div>
             <div class="space-y-1.5">
               <label for="rsvp-email" class="text-xs font-extrabold flex items-center gap-1">Email Address <span class="accent">*</span></label>
-              <input id="rsvp-email" type="email" required autocomplete="email" v-model.trim="rsvp.email" placeholder="alex@email.com" class="rsvp-input" />
+              <input id="rsvp-email" type="email" required autocomplete="email" v-model.trim="rsvp.email" placeholder="you@email.com" class="rsvp-input" />
             </div>
           </div>
         </div>
@@ -1254,7 +1254,7 @@
               <span>💡 Trip Ideas &amp; Bucket-List Suggestions</span>
               <span class="rsvp-opt-tag">Optional</span>
             </label>
-            <textarea id="rsvp-ideas" rows="2" v-model.trim="rsvp.tripIdeas" placeholder="Specific beaches, cliffside restaurants, wineries, boat spots, or Rome/Pompeii sights you'd love to add?" class="rsvp-input"></textarea>
+            <textarea id="rsvp-ideas" rows="3" v-model.trim="rsvp.tripIdeas" placeholder="Beaches, restaurants, wineries, boat spots, or Rome/Pompeii ideas you'd love to add" class="rsvp-input"></textarea>
           </div>
 
           <div class="space-y-2">
@@ -1269,7 +1269,7 @@
                 {{ tag }}
               </button>
             </div>
-            <input id="rsvp-dietary" type="text" v-model.trim="rsvp.dietary" placeholder="Tap above or type any allergies / preferences..." class="rsvp-input" />
+            <input id="rsvp-dietary" type="text" v-model.trim="rsvp.dietary" placeholder="Tap chips above or type allergies here" class="rsvp-input" />
           </div>
 
           <div class="space-y-1.5">
@@ -1277,7 +1277,7 @@
               <span>🎶 Song Request or Note for Hannah &amp; Noland</span>
               <span class="rsvp-opt-tag">Optional</span>
             </label>
-            <textarea id="rsvp-note" rows="2" v-model.trim="rsvp.note" placeholder="Drop a question, a sweet note, or a song guaranteed to get you on the villa dance floor!" class="rsvp-input"></textarea>
+            <textarea id="rsvp-note" rows="3" v-model.trim="rsvp.note" placeholder="A sweet note, question, or dance-floor song request for Hannah & Noland" class="rsvp-input"></textarea>
           </div>
         </div>
 
