@@ -290,7 +290,10 @@
         <span class="chip text-[11px]" v-if="daysLeft > 0">⏳ {{ daysLeft }} days to go</span>
         <span class="chip text-[11px]" v-else>🎉 Trip time!</span>
       </div>
-      <p class="muted text-xs sm:text-sm mt-0.5">
+      <p class="muted text-xs sm:text-sm mt-0.5" v-if="tab === 'rsvp'">
+        Hannah &amp; Noland · Sept 22–27, 2027 · Pineta di Fiaiano, Isola d'Ischia, Italy
+      </p>
+      <p class="muted text-xs sm:text-sm mt-0.5" v-else>
         Hannah &amp; Noland · Sept 22–27, 2027 · Fiaiano (Barano) · {{ groupSize }} guests · €{{ villaCost.toLocaleString() }} villa (€{{ Math.round(villaCost / Math.max(1, groupSize)) }}/pp)
       </p>
     </div>
@@ -489,14 +492,16 @@
         </div>
       </div>
 
+      <!-- Friday Ceremony Dress Code Callout -->
+      <div v-if="day.id==='wedding'" class="motif-box rounded-xl p-4 text-sm space-y-1" data-motif="💙" style="background:linear-gradient(135deg, rgba(37,99,235,0.16), rgba(14,116,144,0.14));border:1.5px solid #3b82f6;">
+        <p class="font-black text-blue-700 dark:text-blue-300 text-base">💙 Ceremony Dress Code: Everyone Wear Blue!</p>
+        <p class="text-xs sm:text-sm">Any shade of blue — cobalt, navy, sky, coastal linen, or Mediterranean blue — for Hannah &amp; Noland's villa ceremony on Friday afternoon.</p>
+      </div>
+
       <!-- Day Tips -->
       <div v-if="day.tips && day.tips.length" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🍋" style="background:rgba(14,116,144,.08)">
         <p class="font-black">💡 Tips for this day</p>
         <p v-for="t in day.tips" :key="t">• {{ t }}</p>
-      </div>
-
-      <div v-if="day.id==='wedding'" class="text-xs">
-        <button class="btn px-4 py-2" @click="goTab('wedding')">💍 Open Wedding Planner →</button>
       </div>
     </div>
   </section>
@@ -946,90 +951,50 @@
     </template>
   </section>
 
-  <!-- ================= TAB 4: WEDDING ================= -->
-  <section data-tab="wedding" v-if="tab==='wedding'" class="space-y-4 animate-fadeIn">
-    <div class="card motif-card p-4 space-y-2.5" data-motif="🥂">
-      <h2 class="text-xl font-black">💍 Wedding at the Fiaiano villa</h2>
-      <div class="motif-box rounded-xl p-3 text-xs" data-motif="🍋" style="background:rgba(245,158,11,.14)">
-        <p class="font-black mb-1">⚠️ Legal reality check</p>
-        <p>A ceremony at a private villa in Italy is generally <b>not legally binding</b>. Most couples do the <b>legal marriage at home</b> and hold a <b>symbolic ceremony at the villa</b>. Confirm with your planner and the local Barano comune.</p>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <label class="text-xs font-bold muted">Ceremony time:</label>
-        <input type="time" v-model="ceremony" @change="save()" />
-        <span class="chip" :class="{on: weddingDay==='Fri Sep 24'}" @click="weddingDay='Fri Sep 24'; save()">Fri 24</span>
-        <span class="chip" :class="{on: weddingDay==='Sat Sep 25'}" @click="weddingDay='Sat Sep 25'; save()">Sat 25</span>
-        <span class="chip" :class="{on: weddingDay==='Sun Sep 26'}" @click="weddingDay='Sun Sep 26'; save()">Sun 26</span>
-      </div>
-      <p class="text-xs muted">Wedding day: <b>{{ weddingDay }}</b>. Ceremony time is an early-afternoon placeholder — adjust anytime to shift the timeline below.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="card motif-card p-4 space-y-2" data-motif="🥂">
-        <h3 class="font-black">🕰️ Day-of timeline</h3>
-        <div v-for="t in weddingTimeline" :key="t.label" class="flex items-baseline justify-between gap-2 text-xs border-b pb-1" style="border-color:var(--border)">
-          <span>{{ t.label }}</span><b class="accent whitespace-nowrap">{{ shift(ceremony, t.off) }}</b>
-        </div>
-      </div>
-
-      <div class="card motif-card p-4 space-y-2" data-motif="🍋">
-        <h3 class="font-black">✅ Vendor &amp; logistics checklist</h3>
-        <label v-for="c in weddingChecks" :key="c" class="flex items-start gap-2 text-xs">
-          <input type="checkbox" v-model="checks['wed:'+c]" @change="save()" class="mt-0.5" /> <span>{{ c }}</span>
-        </label>
-        <p class="text-xs muted">{{ doneCount('wed:', weddingChecks) }} / {{ weddingChecks.length }} done</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= TAB 5: INVITATION & RSVP ================= -->
+  <!-- ================= TAB 4: INVITATION & RSVP ================= -->
   <section data-tab="rsvp" v-if="tab==='rsvp'" class="space-y-4 animate-fadeIn">
-    <!-- Elegant Coastal Wedding & Vacation Invitation Card -->
+    <!-- Hannah's Official Canva Invitation Embed -->
     <div class="invite-card">
-      <div class="invite-frame text-center space-y-3">
-        <p class="text-base tracking-[.35em]" aria-hidden="true">🍋 ⛵ 🥂</p>
-        <p class="text-[11px] font-black uppercase tracking-[.22em] accent">You Are Warmly Invited to Celebrate</p>
-        <h2 class="serif-invite text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-          Hannah <span class="italic font-semibold accent">&amp;</span> Noland
-        </h2>
-        <p class="serif-invite italic text-base sm:text-lg muted">
-          Five sun-soaked nights on the Island of Ischia, Italy
-        </p>
-
-        <div class="mx-auto max-w-lg text-xs sm:text-sm leading-relaxed space-y-2 pt-1">
-          <p>
-            Pack your sunglasses, your sense of adventure, and your dancing shoes! We have reserved a private hillside villa nestled in the pine forests of <b>Fiaiano, Ischia</b>, and we would love nothing more than to share this unforgettable Italian getaway — and our intimate villa wedding — with our favorite people.
-          </p>
-          <p class="muted">
-            Spend your days sailing the Bay of Naples, soaking in volcanic thermal gardens, exploring ancient Pompeii and Rome, and raising a glass of limoncello with us on Friday afternoon.
-          </p>
+      <div class="invite-frame space-y-3">
+        <div class="text-center space-y-1">
+          <p class="text-[11px] font-black uppercase tracking-[.22em] accent">Hannah &amp; Noland · Ischia, Italy</p>
+          <p class="text-xs muted">Sept 22 – 27, 2027 · Kindly RSVP by <b>March 1, 2027</b></p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left text-xs pt-2 max-w-2xl mx-auto">
-          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
-            <p class="text-[10px] font-black uppercase tracking-wider muted">📅 Trip Dates</p>
-            <p class="font-extrabold">Sept 22 – 27, 2027</p>
-            <p class="text-[11px] muted">5 nights (fly Tue 21)</p>
-          </div>
-          <div class="rounded-xl p-2.5" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35)">
-            <p class="text-[10px] font-black uppercase tracking-wider muted">💍 Villa Wedding</p>
-            <p class="font-extrabold">Fri, Sept 24, 2027</p>
-            <p class="text-[11px] muted">Early afternoon</p>
-          </div>
-          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
-            <p class="text-[10px] font-black uppercase tracking-wider muted">🏡 Location</p>
-            <p class="font-extrabold">Pineta di Fiaiano</p>
-            <p class="text-[11px] muted">15 min to Ischia Porto</p>
-          </div>
-          <div class="rounded-xl p-2.5" style="background:rgba(14,116,144,.08);border:1px solid var(--border)">
-            <p class="text-[10px] font-black uppercase tracking-wider muted">💶 Villa Share</p>
-            <p class="font-extrabold">~€{{ Math.round(villaCost / Math.max(1, groupSize)) }} / person</p>
-            <p class="text-[11px] muted">€{{ (villaCost / Math.max(1, groupSize) / 5).toFixed(0) }}/nt · {{ groupSize }} guests</p>
+        <!-- Canva Embed (Responsive Portrait Frame) -->
+        <div class="max-w-xl mx-auto">
+          <div style="position: relative; width: 100%; height: 0; padding-top: 140.0000%; padding-bottom: 0; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16); margin-top: 0.5rem; margin-bottom: 0.75rem; overflow: hidden; border-radius: 12px; will-change: transform;">
+            <iframe
+              loading="lazy"
+              style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0; margin: 0;"
+              src="https://www.canva.com/design/DAHctoX_UW8/bXM7pLGL4VKHD81E-s5ZEw/view?embed"
+              allowfullscreen="allowfullscreen"
+              allow="fullscreen"
+              title="Hannah & Noland's Ischia Invitation"
+            ></iframe>
           </div>
         </div>
 
-        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+        <!-- Simple Lodging Commitment & Dress Code Notes (No Cost Breakdown) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mx-auto text-xs">
+          <div class="rounded-xl p-3" style="background:rgba(14,116,144,.09);border:1px solid var(--border)">
+            <p class="font-black accent">🏡 Villa Lodging Commitment</p>
+            <p class="mt-0.5">Right now, the commitment is <b>$250 per person</b> for lodging during the 5-night villa stay.</p>
+          </div>
+          <div class="rounded-xl p-3" style="background:rgba(37,99,235,.10);border:1px solid rgba(59,130,246,.45)">
+            <p class="font-black text-blue-700 dark:text-blue-300">💙 Friday Ceremony Dress Code</p>
+            <p class="mt-0.5">Everyone please wear <b>blue</b> for the ceremony at the villa on Friday, Sept 24!</p>
+          </div>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
           <span class="verify text-xs px-3 py-1">✉️ Kindly RSVP by March 1, 2027</span>
+          <a
+            href="https://www.canva.com/design/DAHctoX_UW8/bXM7pLGL4VKHD81E-s5ZEw/view?utm_content=DAHctoX_UW8&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link"
+            target="_blank"
+            rel="noopener"
+            class="chip"
+          >🔍 Open Han’s Invite Full-Screen</a>
           <button type="button" class="chip" @click="copyInviteLink()">{{ inviteLinkCopied ? '✅ Invite link copied!' : '🔗 Copy direct RSVP link' }}</button>
         </div>
       </div>
@@ -1065,7 +1030,7 @@
       <div class="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <h3 class="font-black text-lg">💌 Trip &amp; Wedding RSVP</h3>
-          <p class="text-xs muted">Please submit one RSVP per guest so we can plan group rates, excursions, and dinner headcounts.</p>
+          <p class="text-xs muted">Please submit one RSVP per guest so we can plan excursions and dinner headcounts. Right now, the commitment is <b>$250 per person</b> for lodging during the villa stay.</p>
         </div>
         <span class="chip">Due Mar 1, 2027</span>
       </div>
@@ -1108,7 +1073,7 @@
         <div class="space-y-3 pt-3 border-t" style="border-color:var(--border)">
           <div>
             <label class="text-xs font-black uppercase tracking-wider muted block">3 · Trip Interests &amp; Activities</label>
-            <p class="text-[11px] muted">Tap everything you'd love to join — helps us lock in group rates and headcounts.</p>
+            <p class="text-[11px] muted">Tap everything you'd love to join — helps us plan group outings and headcounts.</p>
           </div>
           <div v-for="group in rsvpInterestGroups" :key="group.title" class="rounded-xl p-3 space-y-2" style="background:rgba(14,116,144,.05);border:1px solid var(--border)">
             <p class="text-xs font-black accent">{{ group.title }}</p>
@@ -1287,17 +1252,17 @@ const days = [
     ],
     tips:['Book the sailing school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Anyone skipping sailing can hang out at Indiana Park Ischia next door (€15–€22) or start early at Poseidon Thermal Gardens!'] },
 
-  { id:'wedding', short:'Fri 24', shortTitle:'Villa Wedding', base:'Fiaiano Villa', badge:'💍 Wedding Day!', emoji:'💍', motif:'🥂', date:'Friday, Sept 24', title:'Wedding at the villa (ceremony time TBD)', startLabel:'', defaultStart:'10:00',
-    summary:'Wedding day at the Fiaiano villa! Early-afternoon ceremony (exact time TBD — adjust it in the Wedding tab) followed by aperitivo, dinner, and dancing.',
-    bestWay:'Stay on the island all day (zero ferry trips!). If any guests or vendors stay off-site or leave after 22:00, pre-book local minibuses or Radio Taxi Ischia (+39 081 992550) in advance — street taxis in hillside Fiaiano are scarce after 22:00 and carry a night surcharge.',
+  { id:'wedding', short:'Fri 24', shortTitle:'Villa Wedding', base:'Fiaiano Villa', badge:'💙 Wear Blue!', emoji:'💍', motif:'🥂', date:'Friday, Sept 24', title:'Wedding at the villa (wear blue!)', startLabel:'', defaultStart:'10:00',
+    summary:'Wedding day at the Fiaiano villa! Relaxed island morning followed by Hannah & Noland\'s villa ceremony, aperitivo, dinner, and celebration. Everyone please wear blue for the ceremony!',
+    bestWay:'Stay on the island all day (zero ferry trips!). If anyone needs rides around Fiaiano after 22:00, pre-book local minibuses or call Radio Taxi Ischia (+39 081 992550) in advance.',
     costs:{ villaNight:true, fixedTransport:5, transportNote:'Optional short hop to Ischia Ponte', attractions:0, attractionsNote:'Private villa celebration (€15 opt. castle)', food:22, foodNote:'Morning espresso/pastry (wedding dinner at villa)', trinkets:15, trinketsNote:'Local gifts, tips, flowers' },
     legs:[], endNote:'',
     explore:[
-      { icon:'🏰', name:'Aragonese Castle (morning stroll / photo op)', price:'€15 adult (€6 ages 10–18)', note:'10–12 min downhill from Fiaiano — stunning backdrop for morning coffee or couple portraits.' },
-      { icon:'🌲', name:'Pineta di Fiaiano & Indiana Park', price:'Free / €15–€22 ropes', note:'Right next to the villa if guests want a shaded walk or quick treetop adventure before getting ready.' },
-      { icon:'🥂', name:'Villa Ceremony, Aperitivo & Reception', price:'Private villa', note:'Full customizable day-of schedule & 16-item vendor checklist in the Wedding tab.' }
+      { icon:'💙', name:'Villa Ceremony & Celebration (Dress Code: Blue)', price:'Private villa', note:'Everyone wears blue (any shade!) for the ceremony at the house — followed by drinks, dinner & dancing.' },
+      { icon:'🏰', name:'Aragonese Castle (morning stroll / photo op)', price:'€15 adult (€6 ages 10–18)', note:'10–12 min downhill from Fiaiano — stunning backdrop for morning coffee or photos.' },
+      { icon:'🌲', name:'Pineta di Fiaiano & Indiana Park', price:'Free / €15–€22 ropes', note:'Right next to the villa if guests want a shaded walk or quick treetop adventure before getting ready.' }
     ],
-    tips:['Keep the rest of the day free of ferry transfers so everyone stays relaxed.','Because Fiaiano sits up in the hills off the main coastal strip, pre-book late-night shuttles or taxis for anyone leaving after 22:00.','Check local noise rules for amplified music (often curfew around midnight). Confirm with the villa owner.'] },
+    tips:['💙 Dress code reminder: everyone please wear blue for the ceremony!','Keep the day free of ferry transfers so everyone stays relaxed at the villa.','Pre-book any late-night taxis/shuttles after 22:00 since Fiaiano sits up in the pine hills.'] },
 
   { id:'d3', short:'Sat 25', shortTitle:'Pompeii Ruins', base:'Pompeii + Ischia', badge:'🏛️ Pompeii Trip', emoji:'🏛️', motif:'🍋', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'07:00',
     summary:'Quick 15-min hop down to Ischia Porto, cross to Naples, explore the ruins of Pompeii for 3–4 hours, and return to Fiaiano before dinner.',
@@ -1572,26 +1537,26 @@ const quoteChecks = [
 const RSVP_NOTIFY_EMAIL = 'hfitzger@cbu.edu';
 const RSVP_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzdvrJMsjfug1oy6rCRFkDGhdMRvVI_TEEop9XUHEy2hr_5p4S9DlUE8rq9ueOXIhJF/exec';
 const rsvpFlightOptions = [
-  '✈️ Flying from Indianapolis (IND) with the 25-person group block',
+  '✈️ Flying from Indianapolis (IND) with the group',
   '🗺️ Arranging my own flights into Naples (NAP)',
-  '🤔 Not sure yet — keep me updated on group flight pricing'
+  '🤔 Not sure yet — keep me posted on travel plans'
 ];
 const rsvpInterestGroups = [
   {
     title: '🗺️ Day Trips & Big Excursions',
     items: [
-      { icon:'⛵', label:'Beginner Sailing Lesson', meta:'Thu AM · Forio (~€50–€100)' },
-      { icon:'🏛️', label:'Pompeii Ancient Ruins', meta:'Sat · €20–€25 entry + transit' },
-      { icon:'🏺', label:'Rome Highlights Day Trip', meta:'Sun · €25 sights + fast train' }
+      { icon:'⛵', label:'Beginner Sailing Lesson', meta:'Thu AM · Out of Forio Port' },
+      { icon:'🏛️', label:'Pompeii Ancient Ruins', meta:'Sat · Full-day mainland excursion' },
+      { icon:'🏺', label:'Rome Highlights Day Trip', meta:'Sun · Colosseum, Forum, Trevi & Pantheon' }
     ]
   },
   {
     title: '🌊 Island Relaxation & Fun',
     items: [
-      { icon:'♨️', label:'Poseidon Thermal Gardens', meta:'Thu PM · €45 half / €50 full day' },
-      { icon:'🏖️', label:'Beach & Lido Lounging', meta:'Citara or Maronti (free / €10–€25)' },
-      { icon:'🏰', label:'Aragonese Castle & Ischia Ponte', meta:'12 min from villa · €15 entry' },
-      { icon:'🌲', label:'Indiana Park Ziplines & Ropes', meta:'Next door to villa · €15–€22' }
+      { icon:'♨️', label:'Poseidon Thermal Gardens', meta:'Thu PM · Terraced seaside thermal pools' },
+      { icon:'🏖️', label:'Beach & Lido Lounging', meta:'Citara or Maronti Beach' },
+      { icon:'🏰', label:'Aragonese Castle & Ischia Ponte', meta:'12 min downhill from the villa' },
+      { icon:'🌲', label:'Indiana Park Ziplines & Ropes', meta:'Right next door in Pineta di Fiaiano' }
     ]
   },
   {
@@ -1614,15 +1579,17 @@ createApp({
     const showQuickJump = ref(false);
     const dayStripRef = ref(null);
 
-    // Backwards-compatible route resolver for 5 primary tabs + legacy hashes
+    // Backwards-compatible route resolver for 4 primary tabs + legacy hashes
     const applyRoute = () => {
       const q = new URLSearchParams(window.location.search).get('page');
       const raw = ((window.location.hash || '').replace(/^#\/?/, '') || q || '').toLowerCase();
-      if (['plan','island','budget','wedding','rsvp'].includes(raw)) { tab.value = raw; return; }
+      if (['plan','island','budget','rsvp'].includes(raw)) { tab.value = raw; return; }
+      if (raw === 'wedding') { tab.value = 'plan'; dayIdx.value = 2; return; }
       if (['sail','beach','eat','pack'].includes(raw)) { tab.value = 'island'; islandSub.value = raw; return; }
       if (['opt','move','daily'].includes(raw)) { tab.value = 'budget'; budgetSub.value = raw; return; }
       tab.value = 'plan';
     };
+    const dayIdx = ref(0);
     applyRoute();
     const goTab = (id, sub) => {
       tab.value = id;
@@ -1634,7 +1601,6 @@ createApp({
     };
     window.addEventListener('hashchange', applyRoute);
 
-    const dayIdx = ref(0);
     const selectDay = idx => {
       if (idx < 0 || idx >= days.length) return;
       dayIdx.value = idx;
@@ -1910,12 +1876,11 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     const shift = (t, off) => fmt(toMin(t) + off);
     const doneCount = (prefix, arr) => arr.filter(x => checks[prefix + x]).length;
 
-    // 5 crisp mobile & iPad-friendly top-level tabs!
+    // 4 crisp mobile & iPad-friendly top-level tabs!
     const navs = [
       { id:'plan', e:'🗓️', t:'Plan' },
       { id:'island', e:'🏖️', t:'Island' },
       { id:'budget', e:'🧮', t:'Budget' },
-      { id:'wedding', e:'💍', t:'Wedding' },
       { id:'rsvp', e:'💌', t:'RSVP' }
     ];
 
