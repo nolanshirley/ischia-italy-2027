@@ -121,30 +121,6 @@
     --accent2: #fbbf24;
   }
 
-  /* ── Palette 5: Pure OLED High Contrast ── */
-  .theme-oled {
-    --bg: #ffffff;
-    --card: #ffffff;
-    --card-hover: #f4f4f5;
-    --fg: #000000;
-    --muted: #27272a;
-    --border: #a1a1aa;
-    --accent: #18181b;
-    --accent-glow: rgba(24, 24, 27, 0.25);
-    --accent2: #b45309;
-  }
-  .dark.theme-oled {
-    --bg: #000000;
-    --card: #09090b;
-    --card-hover: #18181b;
-    --fg: #ffffff;
-    --muted: #d4d4d8;
-    --border: #27272a;
-    --accent: #38bdf8;
-    --accent-glow: rgba(56, 189, 248, 0.35);
-    --accent2: #fbbf24;
-  }
-
   /* Dynamic Text Size Scaling */
   html.font-scale-sm { font-size: 14px; }
   html.font-scale-md { font-size: 16px; }
@@ -388,7 +364,7 @@
         <button class="chip text-[11px] py-0.5" @click="showHeaderHelp = false">Close ✕</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🎨 Theme &amp; A-/A+:</b> Switch between 5 high-contrast color schemes, Light/Dark mode, and readable text sizes.</div>
+        <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🎨 Theme &amp; A-/A+:</b> Switch between 4 high-contrast color schemes, Light/Dark mode, and readable text sizes.</div>
         <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🍎/🗺️ Maps Toggle:</b> Pick Apple Maps or Google Maps once — every Directions &amp; Riding Route button opens in your preferred app.</div>
         <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🆘 SOS Guide:</b> Reference emergency numbers (112, 118, Coast Guard 1530, Rizzoli Hospital, US Consulate Naples, Radio Taxi).</div>
         <div class="p-2.5 rounded-xl" style="background:var(--bg);border:1px solid var(--border)"><b>🛵 Rides Tab:</b> Compare Ischia scooter/car sizes, local rental companies, US IDP/ZTL rules &amp; 1-tap turn-by-turn riding routes.</div>
@@ -452,17 +428,19 @@
           </div>
           <div class="flex items-center justify-between text-[10px] muted pt-1 border-t w-full" style="border-color:var(--border)">
             <span>💶 €{{ Math.round(dayCost(d).ppTotal) }}/pp</span>
-            <span>{{ d.legs.length ? d.legs.length + ' legs' : 'Villa day' }}</span>
+            <span :class="{'font-black accent': dayPrepDone(d) === d.prep.length}">{{ dayPrepDone(d) === d.prep.length ? '✅' : '📋' }} {{ dayPrepDone(d) }}/{{ d.prep.length }}</span>
           </div>
         </button>
       </div>
 
-      <!-- Trip Progress Bar + Prev / Next Controls -->
+      <!-- Trip Progress Bar + Trip-Wide Readiness + Prev / Next Controls -->
       <div class="rounded-xl p-2.5 space-y-1.5" style="background:var(--bg);border:1px solid var(--border)">
         <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-          <div class="flex items-center gap-2 font-bold">
+          <div class="flex items-center gap-2 flex-wrap font-bold">
             <span>🏆 Day {{ dayIdx + 1 }} of {{ days.length }}</span>
-            <span class="chip text-[10px] py-0">{{ Math.round(((dayIdx + 1) / days.length) * 100) }}%</span>
+            <span class="chip text-[10px] py-0" :class="{on: totalPrepDone === totalPrepAll}">
+              {{ totalPrepDone === totalPrepAll ? '✅ All Prepped!' : '📋 Prep ' + totalPrepDone + '/' + totalPrepAll }}
+            </span>
             <span class="muted hidden sm:inline">· 📍 {{ day.base }}</span>
           </div>
           <div class="flex items-center gap-1.5">
@@ -478,116 +456,184 @@
       </div>
     </div>
 
-    <!-- Active Day Detail Card -->
-    <div class="card motif-card p-4 sm:p-5 space-y-4" :data-motif="day.motif || '🍋'">
+    <!-- Streamlined Active Day Detail Card -->
+    <div :key="day.id" class="card motif-card p-4 sm:p-5 space-y-3.5 animate-fadeIn" :data-motif="day.motif || '🍋'">
+      <!-- Day Header + Quick Copy Day Brief -->
       <div class="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <p class="text-xs font-black uppercase tracking-wider muted">{{ day.date }} · {{ day.base }}</p>
-          <h2 class="text-xl sm:text-2xl font-black">{{ day.emoji }} {{ day.title }}</h2>
+          <h2 class="text-xl sm:text-2xl font-black leading-tight">{{ day.emoji }} {{ day.title }}</h2>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="chip">{{ totalHours(day) }}</span>
-          <span class="chip on">💶 €{{ Math.round(activeDayCost.ppTotal) }}/pp (${{ Math.round(activeDayCost.ppTotal * fxRate) }})</span>
+          <span class="chip text-[11px]">{{ totalHours(day) }}</span>
+          <span class="chip on text-[11px]">💶 €{{ Math.round(activeDayCost.ppTotal) }}/pp</span>
+          <button type="button" class="btn px-3 py-1 text-[11px]" @click="copyDayBrief(day)">
+            {{ dayBriefCopied ? '✅ Brief Copied!' : '📋 Copy Day Brief' }}
+          </button>
         </div>
       </div>
-      <p class="text-sm">{{ day.summary }}</p>
+      <p class="text-xs sm:text-sm">{{ day.summary }}</p>
 
-      <!-- Friday Ceremony Dress Code Callout -->
-      <div v-if="day.id==='wedding'" class="motif-box rounded-xl p-4 text-sm space-y-1" data-motif="💙" style="background:linear-gradient(135deg, rgba(37,99,235,0.16), rgba(14,116,144,0.14));border:1.5px solid #3b82f6;">
-        <p class="font-black text-blue-700 dark:text-blue-300 text-base">💙 Ceremony Dress Code: Everyone Wear Blue!</p>
+      <!-- Friday Ceremony Dress Code Callout (Always visible on Friday!) -->
+      <div v-if="day.id==='wedding'" class="motif-box rounded-xl p-3.5 text-sm space-y-1" data-motif="💙" style="background:linear-gradient(135deg, rgba(37,99,235,0.16), rgba(14,116,144,0.14));border:1.5px solid #3b82f6;">
+        <p class="font-black text-blue-700 dark:text-blue-300 text-sm sm:text-base">💙 Ceremony Dress Code: Everyone Wear Blue!</p>
         <p class="text-xs sm:text-sm">Any shade of blue — cobalt, navy, sky, coastal linen, or Mediterranean blue — for Hannah &amp; Noland's villa ceremony on Friday afternoon.</p>
       </div>
 
-      <!-- Today's Cost Breakdown Card (Villa + Transport + Attractions + Food + Trinkets!) -->
-      <div class="rounded-xl p-3.5 space-y-2.5" style="background:rgba(14,116,144,.07);border:1px solid var(--border)">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <p class="font-black text-xs sm:text-sm">💶 Day {{ dayIdx + 1 }} Cost Breakdown (per person)</p>
-            <p class="text-[11px] muted">Group of {{ groupSize }}: <b>€{{ Math.round(activeDayCost.ppTotal * groupSize).toLocaleString() }}</b> (${{ Math.round(activeDayCost.ppTotal * groupSize * fxRate).toLocaleString() }}) · Style: <b>{{ spendStyleLabel }}</b></p>
-          </div>
-          <div class="flex items-center gap-1">
-            <button v-for="s in spendStyles" :key="s.id" class="chip text-[10px] py-0.5 px-2" :class="{on: spendStyle===s.id}" @click="spendStyle=s.id; save()">{{ s.short }}</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-          <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
-            <p class="text-[10px] font-bold muted">🏡 Villa Night</p>
-            <p class="font-black accent">€{{ activeDayCost.villa.toFixed(0) }}</p>
-            <p class="text-[10px] muted">{{ activeDayCost.villa > 0 ? '1 of 5 nights' : 'Checkout day' }}</p>
-          </div>
-          <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
-            <p class="text-[10px] font-bold muted">🚐 Transport</p>
-            <p class="font-black accent">€{{ Math.round(activeDayCost.transport) }}</p>
-            <p class="text-[10px] muted truncate">{{ day.costs.transportNote }}</p>
-          </div>
-          <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
-            <p class="text-[10px] font-bold muted">🎟️ Sights / Fun</p>
-            <p class="font-black accent">€{{ Math.round(activeDayCost.attractions) }}</p>
-            <p class="text-[10px] muted truncate">{{ day.costs.attractionsNote }}</p>
-          </div>
-          <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
-            <p class="text-[10px] font-bold muted">🍝 Food &amp; Drinks</p>
-            <p class="font-black accent">€{{ Math.round(activeDayCost.food) }}</p>
-            <p class="text-[10px] muted truncate">{{ day.costs.foodNote }}</p>
-          </div>
-          <div class="rounded-lg p-2 col-span-2 sm:col-span-1" style="background:var(--card);border:1px solid var(--border)">
-            <p class="text-[10px] font-bold muted">🛍️ Trinkets / Extras</p>
-            <p class="font-black accent">€{{ Math.round(activeDayCost.trinkets) }}</p>
-            <p class="text-[10px] muted truncate">{{ day.costs.trinketsNote }}</p>
-          </div>
-        </div>
-        <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] muted pt-0.5">
-          <span>Day total: <b class="text-[var(--fg)]">€{{ Math.round(activeDayCost.ppTotal) }} / person</b> (${{ Math.round(activeDayCost.ppTotal * fxRate) }})</span>
-          <button class="underline font-bold accent" @click="goTab('budget', 'daily')">See full 6-day cost table →</button>
-        </div>
+      <!-- 1-Tap Key Places / Directions for Today -->
+      <div v-if="day.quickPins && day.quickPins.length" class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[10px] font-black uppercase tracking-wider muted">📍 Today's Pins:</span>
+        <a v-for="pin in day.quickPins" :key="pin.label" :href="mapsUrl(pin.q)" target="_blank" rel="noopener" class="chip text-[11px] py-0.5 px-2.5">
+          {{ mapsProvider === 'apple' ? '🍎' : '🗺️' }} {{ pin.label }}
+        </a>
       </div>
 
-      <!-- Best Way to Travel Today -->
-      <div v-if="day.bestWay" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🧭" style="background:rgba(14,116,144,.10);border:1px solid var(--border)">
-        <p class="font-black accent">🧭 Best way to travel today (for {{ groupSize }} people)</p>
-        <p>{{ day.bestWay }}</p>
+      <!-- Clean 3-Tab Day View Switcher (No endless scrolling!) -->
+      <div class="sub-nav" role="tablist" aria-label="Day Details Sections">
+        <button :class="{on: daySub==='schedule'}" @click="daySub='schedule'">🕒 Schedule &amp; Transit</button>
+        <button :class="{on: daySub==='prep'}" @click="daySub='prep'">
+          {{ dayPrepDone(day) === day.prep.length ? '✅' : '📋' }} Get Ready ({{ dayPrepDone(day) }}/{{ day.prep.length }})
+        </button>
+        <button :class="{on: daySub==='costs'}" @click="daySub='costs'">💶 Costs &amp; Sights</button>
       </div>
 
-      <!-- Door-to-Door Recalculating Schedule -->
-      <div v-if="day.legs.length" class="space-y-2.5">
-        <div class="flex items-center gap-2 flex-wrap">
-          <label class="text-xs font-bold muted">{{ day.startLabel }}</label>
-          <input type="time" v-model="starts[day.id]" @change="save()" />
-          <span class="verify">Edit time → all legs recalculate</span>
+      <!-- DAY SUB-VIEW 1: SCHEDULE & TRANSIT -->
+      <template v-if="daySub==='schedule'">
+        <!-- Best Way to Travel Today -->
+        <div v-if="day.bestWay" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🧭" style="background:rgba(14,116,144,.10);border:1px solid var(--border)">
+          <p class="font-black accent">🧭 Best way to travel today (for {{ groupSize }} people)</p>
+          <p>{{ day.bestWay }}</p>
         </div>
-        <ol class="space-y-2">
-          <li v-for="(l,i) in schedule(day)" :key="i" class="leg pl-3 py-1">
-            <div class="flex items-baseline justify-between gap-2">
-              <p class="font-extrabold text-sm">{{ l.icon }} {{ l.label }}</p>
-              <p class="text-xs font-black accent whitespace-nowrap">{{ l.from }} → {{ l.to }}</p>
+
+        <!-- Door-to-Door Recalculating Schedule -->
+        <div v-if="day.legs.length" class="space-y-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="text-xs font-bold muted">{{ day.startLabel }}</label>
+            <input type="time" v-model="starts[day.id]" @change="save()" />
+            <span class="verify">Edit time → all legs recalculate</span>
+          </div>
+          <ol class="space-y-2">
+            <li v-for="(l,i) in schedule(day)" :key="i" class="leg pl-3 py-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-extrabold text-sm">{{ l.icon }} {{ l.label }}</p>
+                <p class="text-xs font-black accent whitespace-nowrap">{{ l.from }} → {{ l.to }}</p>
+              </div>
+              <p class="text-xs muted">
+                {{ l.mins }} min<span v-if="l.cost"> · {{ l.cost }}</span>
+                <span v-if="l.verify" class="verify ml-1">verify schedule</span>
+              </p>
+              <p v-if="l.note" class="text-xs mt-0.5">{{ l.note }}</p>
+            </li>
+          </ol>
+          <p class="text-xs muted">🏁 Final arrival: <b>{{ finalTime(day) }}</b> · {{ day.endNote }}</p>
+        </div>
+
+        <!-- Relaxed Villa Wedding Day Flow -->
+        <div v-else class="rounded-xl p-3.5 text-xs space-y-1.5" style="background:var(--bg);border:1px solid var(--border)">
+          <p class="font-black text-sm">🥂 Zero-Rush Villa Wedding Flow</p>
+          <p>• <b>Morning:</b> Coffee on the Fiaiano terrace, optional stroll in Pineta di Fiaiano or quick 10-min hop to Aragonese Castle.</p>
+          <p>• <b>Afternoon:</b> Get ready in <b>blue</b> — ceremony at the villa!</p>
+          <p>• <b>Evening:</b> Aperitivo, dinner &amp; celebration at the house (no ferry cutoffs to stress over).</p>
+        </div>
+      </template>
+
+      <!-- DAY SUB-VIEW 2: GET READY (BOOKINGS, PACKING, SHORTCUTS & TIPS) -->
+      <template v-if="daySub==='prep'">
+        <!-- Interactive Day Prep & Booking Checklist -->
+        <div class="rounded-xl p-3.5 space-y-2.5" style="background:var(--bg);border:1px solid var(--border)">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p class="font-black text-xs sm:text-sm">✅ Day {{ dayIdx + 1 }} Readiness Checklist (Auto-Saved)</p>
+            <span class="chip text-[11px]" :class="{on: dayPrepDone(day) === day.prep.length}">{{ dayPrepDone(day) }} / {{ day.prep.length }} ready</span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <label v-for="item in day.prep" :key="item" class="flex items-start gap-2.5 rounded-xl p-2.5 cursor-pointer transition-all" style="background:var(--card);border:1px solid var(--border)">
+              <input type="checkbox" class="mt-0.5" v-model="checks['prep:' + day.id + ':' + item]" @change="save()" />
+              <span :class="{'line-through opacity-50': checks['prep:' + day.id + ':' + item]}">{{ item }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- What to Bring Today -->
+        <div v-if="day.bring && day.bring.length" class="rounded-xl p-3 space-y-2" style="background:rgba(14,116,144,.07);border:1px solid var(--border)">
+          <p class="font-black text-xs">🎒 Grab Before Walking Out the Door</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span v-for="b in day.bring" :key="b" class="chip text-[11px] pointer-events-none">{{ b }}</span>
+          </div>
+        </div>
+
+        <!-- Smart One-Tap Shortcuts for This Day -->
+        <div v-if="day.shortcuts && day.shortcuts.length" class="flex items-center gap-2 flex-wrap">
+          <span class="text-[10px] font-black uppercase tracking-wider muted">⚡ Jump to:</span>
+          <button v-for="sc in day.shortcuts" :key="sc.label" type="button" class="btn px-3 py-1.5 text-[11px]" @click="runDayShortcut(sc)">
+            {{ sc.label }} →
+          </button>
+        </div>
+
+        <!-- Day Tips -->
+        <div v-if="day.tips && day.tips.length" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🍋" style="background:rgba(14,116,144,.08)">
+          <p class="font-black">💡 Tips for {{ day.short }}</p>
+          <p v-for="t in day.tips" :key="t">• {{ t }}</p>
+        </div>
+      </template>
+
+      <!-- DAY SUB-VIEW 3: COSTS & SIGHTS -->
+      <template v-if="daySub==='costs'">
+        <!-- Today's Cost Breakdown Card (Villa + Transport + Attractions + Food + Trinkets!) -->
+        <div class="rounded-xl p-3.5 space-y-2.5" style="background:rgba(14,116,144,.07);border:1px solid var(--border)">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p class="font-black text-xs sm:text-sm">💶 Day {{ dayIdx + 1 }} Cost Breakdown (per person)</p>
+              <p class="text-[11px] muted">Group of {{ groupSize }}: <b>€{{ Math.round(activeDayCost.ppTotal * groupSize).toLocaleString() }}</b> (${{ Math.round(activeDayCost.ppTotal * groupSize * fxRate).toLocaleString() }}) · Style: <b>{{ spendStyleLabel }}</b></p>
             </div>
-            <p class="text-xs muted">
-              {{ l.mins }} min<span v-if="l.cost"> · {{ l.cost }}</span>
-              <span v-if="l.verify" class="verify ml-1">verify schedule</span>
-            </p>
-            <p v-if="l.note" class="text-xs mt-0.5">{{ l.note }}</p>
-          </li>
-        </ol>
-        <p class="text-xs muted">🏁 Final arrival: <b>{{ finalTime(day) }}</b> · {{ day.endNote }}</p>
-      </div>
-
-      <!-- Things to Explore & Verified Prices -->
-      <div v-if="day.explore && day.explore.length" class="rounded-xl p-3.5 space-y-2" style="border:1px solid var(--border)">
-        <p class="font-black text-xs sm:text-sm">🎟️ Things to explore &amp; attraction prices today</p>
-        <div v-for="ex in day.explore" :key="ex.name" class="flex items-start justify-between gap-2 text-xs border-b pb-1.5 last:border-b-0 last:pb-0" style="border-color:var(--border)">
-          <div>
-            <p class="font-extrabold">{{ ex.icon }} {{ ex.name }}</p>
-            <p class="muted text-[11px]">{{ ex.note }}</p>
+            <div class="flex items-center gap-1">
+              <button v-for="s in spendStyles" :key="s.id" class="chip text-[10px] py-0.5 px-2" :class="{on: spendStyle===s.id}" @click="spendStyle=s.id; save()">{{ s.short }}</button>
+            </div>
           </div>
-          <span class="chip whitespace-nowrap flex-shrink-0">{{ ex.price }}</span>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+            <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
+              <p class="text-[10px] font-bold muted">🏡 Villa Night</p>
+              <p class="font-black accent">€{{ activeDayCost.villa.toFixed(0) }}</p>
+              <p class="text-[10px] muted">{{ activeDayCost.villa > 0 ? '1 of 5 nights' : 'Checkout day' }}</p>
+            </div>
+            <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
+              <p class="text-[10px] font-bold muted">🚐 Transport</p>
+              <p class="font-black accent">€{{ Math.round(activeDayCost.transport) }}</p>
+              <p class="text-[10px] muted truncate">{{ day.costs.transportNote }}</p>
+            </div>
+            <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
+              <p class="text-[10px] font-bold muted">🎟️ Sights / Fun</p>
+              <p class="font-black accent">€{{ Math.round(activeDayCost.attractions) }}</p>
+              <p class="text-[10px] muted truncate">{{ day.costs.attractionsNote }}</p>
+            </div>
+            <div class="rounded-lg p-2" style="background:var(--card);border:1px solid var(--border)">
+              <p class="text-[10px] font-bold muted">🍝 Food &amp; Drinks</p>
+              <p class="font-black accent">€{{ Math.round(activeDayCost.food) }}</p>
+              <p class="text-[10px] muted truncate">{{ day.costs.foodNote }}</p>
+            </div>
+            <div class="rounded-lg p-2 col-span-2 sm:col-span-1" style="background:var(--card);border:1px solid var(--border)">
+              <p class="text-[10px] font-bold muted">🛍️ Trinkets / Extras</p>
+              <p class="font-black accent">€{{ Math.round(activeDayCost.trinkets) }}</p>
+              <p class="text-[10px] muted truncate">{{ day.costs.trinketsNote }}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] muted pt-0.5">
+            <span>Day total: <b class="text-[var(--fg)]">€{{ Math.round(activeDayCost.ppTotal) }} / person</b> (${{ Math.round(activeDayCost.ppTotal * fxRate) }})</span>
+            <button class="underline font-bold accent" @click="goTab('budget', 'daily')">See full 6-day cost table →</button>
+          </div>
         </div>
-      </div>
 
-      <!-- Day Tips -->
-      <div v-if="day.tips && day.tips.length" class="motif-box rounded-xl p-3 text-xs space-y-1" data-motif="🍋" style="background:rgba(14,116,144,.08)">
-        <p class="font-black">💡 Tips for this day</p>
-        <p v-for="t in day.tips" :key="t">• {{ t }}</p>
-      </div>
+        <!-- Things to Explore & Verified Prices -->
+        <div v-if="day.explore && day.explore.length" class="rounded-xl p-3.5 space-y-2" style="border:1px solid var(--border)">
+          <p class="font-black text-xs sm:text-sm">🎟️ Things to explore &amp; attraction prices today</p>
+          <div v-for="ex in day.explore" :key="ex.name" class="flex items-start justify-between gap-2 text-xs border-b pb-1.5 last:border-b-0 last:pb-0" style="border-color:var(--border)">
+            <div>
+              <p class="font-extrabold">{{ ex.icon }} {{ ex.name }}</p>
+              <p class="muted text-[11px]">{{ ex.note }}</p>
+            </div>
+            <span class="chip whitespace-nowrap flex-shrink-0">{{ ex.price }}</span>
+          </div>
+        </div>
+      </template>
     </div>
   </section>
 
@@ -1222,6 +1268,12 @@
 
     <!-- SUB-TAB 2: COMPACT HORIZONTAL SCRUBBERS FOR VEHICLE SIZES & RENTAL COMPANIES -->
     <template v-if="ridesSub==='rentals'">
+      <!-- Fiaiano Climb Reality Check -->
+      <div class="rounded-xl p-3 text-xs space-y-1" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45)">
+        <p class="font-black">⛰️ Fiaiano Hill Reality Check: Ischia Porto (0 m) → Pineta di Fiaiano (~280 m / ~900 ft)</p>
+        <p>The 5–6 km road up via Piedimonte / Via Montagna is a sustained <b>6%–10% grade</b> with switchbacks: <b>50cc solo</b> makes it (~15–25 km/h on steep bends), <b>50cc with 2 people</b> bogs down badly (avoid!), while a <b>125cc scooter</b> or <b>compact car</b> climbs effortlessly.</p>
+      </div>
+
       <!-- 1. Vehicle Size Horizontal Scrubber + Instant Details Below -->
       <div class="card p-3 sm:p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -1797,8 +1849,7 @@ const palettes = [
   { id:'ischia', name:'Coastal Ischia', desc:'Mediterranean teal & lemon gold', swatch:'linear-gradient(135deg,#0e7490,#f59e0b)' },
   { id:'monochrome', name:'Monochrome & Ice Blue', desc:'Original template luxury crisp slate', swatch:'linear-gradient(135deg,#0284c7,#4f46e5)' },
   { id:'emerald', name:'Emerald & Amalfi Grove', desc:'Calming botanical green & high contrast', swatch:'linear-gradient(135deg,#047857,#34d399)' },
-  { id:'navy', name:'Royal Tyrrhenian Navy', desc:'Deep clarity & easy reading comfort', swatch:'linear-gradient(135deg,#1d4ed8,#60a5fa)' },
-  { id:'oled', name:'Pure OLED Contrast', desc:'Ultra-crisp black & white clarity', swatch:'linear-gradient(135deg,#000000,#38bdf8)' }
+  { id:'navy', name:'Royal Tyrrhenian Navy', desc:'Deep clarity & easy reading comfort', swatch:'linear-gradient(135deg,#1d4ed8,#60a5fa)' }
 ];
 
 const spendStyles = [
@@ -1865,7 +1916,25 @@ const days = [
       { icon:'🧗', name:'Indiana Park Ischia (Adventure Park)', price:'€15–€22', note:'Right next door! Treetop ropes & zipline trails (~2.5 hrs, safety gear included) if you arrive early with energy to burn.' },
       { icon:'🏰', name:'Ischia Ponte & Aragonese Castle stroll', price:'Free / €15 inside', note:'Only 10–12 min downhill by taxi (~€18–22). Great sunset aperitivo spot on arrival night.' }
     ],
-    tips:['Depart Indianapolis (IND) on Tuesday evening, Sept 21 (overnight transatlantic) to arrive at Naples (NAP) on Wednesday, Sept 22.','Book the ferry only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto.'] },
+    tips:['Depart Indianapolis (IND) on Tuesday evening, Sept 21 (overnight transatlantic) to arrive at Naples (NAP) on Wednesday, Sept 22.','Book the ferry only after your flight is confirmed. Leave a 90-minute minimum between landing and departure.','Fiaiano is only 12–15 min from Ischia Porto — always aim for ferries docking at Ischia Porto.'],
+    quickPins:[
+      { label:'NAP Airport', q:'Naples International Airport' },
+      { label:'Porta di Massa Ferry', q:'Calata Porta di Massa Napoli' },
+      { label:'Ischia Porto', q:'Ischia Porto' },
+      { label:'Fiaiano Villa Area', q:'Pineta di Fiaiano Barano d\'Ischia' }
+    ],
+    prep:[
+      'Confirm IND → NAP overnight flight landing time (Tue Sept 21 night departure)',
+      'Book Medmar/Caremar group slow ferry from Porta di Massa (best for 25 suitcases)',
+      'Pre-book airport → port minibuses & Ischia Porto → Fiaiano villa transfers',
+      'Save exact Fiaiano villa gate address & host WhatsApp inside 📝 Notes',
+      'Pre-order welcome night groceries or villa dinner catering with host'
+    ],
+    bring:['🪪 Passport + printed/QR ferry tickets','💳 Euro cash (~€50) + no-FX card','🔌 EU plug adapter + phone charger','👟 Comfortable travel shoes'],
+    shortcuts:[
+      { label:'🧮 Group Ferry & Minibus Quote', tab:'budget', sub:'opt' },
+      { label:'🛵 Reserve Ischia Porto Scooters', tab:'rides', sub:'rentals' }
+    ] },
 
   { id:'d2', short:'Thu 23', shortTitle:'Sailing + Beach', base:'Forio & Citara', badge:'⛵ Sailing Day', emoji:'⛵', motif:'⛵', date:'Thursday, Sept 23', title:'Beginner sailing + beach', startLabel:'Leave Fiaiano villa at:', defaultStart:'08:30',
     summary:'Morning beginner sailing lesson out of Forio while the sea is calm, seaside lunch, then Citara beach & Poseidon thermal pools (or Maronti beach) in the afternoon.',
@@ -1886,7 +1955,24 @@ const days = [
       { icon:'🏖️', name:'Citara or Maronti Beach lidos', price:'Free / €10–€25 lounger', note:'Free public sand sections available; lidos include lounger + umbrella + showers.' },
       { icon:'⛪', name:'Chiesa del Soccorso (Forio)', price:'Free', note:'Iconic whitewashed clifftop church 5 min walk from Forio port — unbeatable golden-hour views.' }
     ],
-    tips:['Book the sailing school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Anyone skipping sailing can hang out at Indiana Park Ischia next door (€15–€22) or start early at Poseidon Thermal Gardens!'] },
+    tips:['Book the sailing school at least 2–3 months ahead because group sessions fill up in Sept.','Sailing gear: non-marking shoes, hat, sunscreen, light long sleeves, and a dry bag.','Anyone skipping sailing can hang out at Indiana Park Ischia next door (€15–€22) or start early at Poseidon Thermal Gardens!'],
+    quickPins:[
+      { label:'Forio Port', q:'Porto di Forio Ischia' },
+      { label:'Poseidon Gardens', q:'Giardini Poseidon Terme Ischia' },
+      { label:'Citara Beach', q:'Spiaggia di Citara Forio Ischia' },
+      { label:'Chiesa del Soccorso', q:'Chiesa del Soccorso Forio Ischia' }
+    ],
+    prep:[
+      'Reserve beginner sailing boats at Forio Port 2–3 months ahead (confirm English crew)',
+      'Pre-book group vans Fiaiano → Forio → Citara/Poseidon → Fiaiano (or rent scooters)',
+      'Book Poseidon Thermal Gardens half-day passes (1:00–7:00 PM) for afternoon crew',
+      'Reserve sunset aperitivo / dinner table in Forio (e.g. Umberto a Mare)'
+    ],
+    bring:['👙 Swimsuit + quick-dry towel','👟 Non-marking boat shoes','🎒 Dry bag + reef-safe sunscreen','🧢 Hat + light windbreaker / long sleeve'],
+    shortcuts:[
+      { label:'⛵ Sailing Schools & Qs', tab:'island', sub:'sail' },
+      { label:'🛵 Sunset & Poseidon Scooter Route', tab:'rides', sub:'routes', routeId:'west-sunset' }
+    ] },
 
   { id:'wedding', short:'Fri 24', shortTitle:'Villa Wedding', base:'Fiaiano Villa', badge:'💙 Wear Blue!', emoji:'💍', motif:'🥂', date:'Friday, Sept 24', title:'Wedding at the villa (wear blue!)', startLabel:'', defaultStart:'10:00',
     summary:'Wedding day at the Fiaiano villa! Relaxed island morning followed by Hannah & Noland\'s villa ceremony, aperitivo, dinner, and celebration. Everyone please wear blue for the ceremony!',
@@ -1898,7 +1984,23 @@ const days = [
       { icon:'🏰', name:'Aragonese Castle (morning stroll / photo op)', price:'€15 adult (€6 ages 10–18)', note:'10–12 min downhill from Fiaiano — stunning backdrop for morning coffee or photos.' },
       { icon:'🌲', name:'Pineta di Fiaiano & Indiana Park', price:'Free / €15–€22 ropes', note:'Right next to the villa if guests want a shaded walk or quick treetop adventure before getting ready.' }
     ],
-    tips:['💙 Dress code reminder: everyone please wear blue for the ceremony!','Keep the day free of ferry transfers so everyone stays relaxed at the villa.','Pre-book any late-night taxis/shuttles after 22:00 since Fiaiano sits up in the pine hills.'] },
+    tips:['💙 Dress code reminder: everyone please wear blue for the ceremony!','Keep the day free of ferry transfers so everyone stays relaxed at the villa.','Pre-book any late-night taxis/shuttles after 22:00 since Fiaiano sits up in the pine hills.'],
+    quickPins:[
+      { label:'Pineta di Fiaiano', q:'Pineta di Fiaiano Barano d\'Ischia' },
+      { label:'Aragonese Castle', q:'Castello Aragonese Ischia' },
+      { label:'Trattoria Il Focolare', q:'Trattoria Il Focolare Barano Ischia' }
+    ],
+    prep:[
+      '💙 Pack & steam your blue ceremony outfit (any shade of blue!)',
+      'Confirm ceremony start time, villa dinner menu & photography timing',
+      'Pre-book any late-night Fiaiano rides after 22:00 (Radio Taxi +39 081 992550)',
+      'Optional: reserve morning espresso/stroll or Castle tickets in Ischia Ponte'
+    ],
+    bring:['💙 Blue wedding ceremony outfit!','👞 Comfortable shoes for stone villa terrace','📷 Charged phone / camera','🧥 Light wrap for evening pine-hill breeze'],
+    shortcuts:[
+      { label:'🏰 Easy Castle Scooter Warmup', tab:'rides', sub:'routes', routeId:'castle-coast' },
+      { label:'🍝 Nearby Fiaiano Food Spots', tab:'food' }
+    ] },
 
   { id:'d3', short:'Sat 25', shortTitle:'Pompeii Ruins', base:'Pompeii + Ischia', badge:'🏛️ Pompeii Trip', emoji:'🏛️', motif:'🍋', date:'Saturday, Sept 25', title:'Pompeii day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'07:00',
     summary:'Quick 15-min hop down to Ischia Porto, cross to Naples, explore the ruins of Pompeii for 3–4 hours, and return to Fiaiano before dinner.',
@@ -1926,7 +2028,24 @@ const days = [
       { icon:'🎧', name:'Private Licensed Group Guide + Headsets', price:'~€15–€25 pp', note:'~€350–€500 split across 25 people — turns 3.5 hrs of ruins into an unforgettable story.' },
       { icon:'🍕', name:'Hortus Porta Marina / Hotel del Sole Pizza', price:'€12–€20 pp', note:'Wood-fired Neapolitan pizza and lemon granita right outside the exit gate.' }
     ],
-    tips:['Pompeii is typically open 09:00–19:00 (last entry ~17:30 in Sept). Pre-book timed tickets on pompeiisites.org.','Leave Pompeii by ~18:30 so you are never sweating the last Naples → Ischia ferry (~21:00–21:55).','Pickpockets actively target the Circumvesuviana train — wear crossbody bags in front, or book a private coach from Naples port.'] },
+    tips:['Pompeii is typically open 09:00–19:00 (last entry ~17:30 in Sept). Pre-book timed tickets on pompeiisites.org.','Leave Pompeii by ~18:30 so you are never sweating the last Naples → Ischia ferry (~21:00–21:55).','Pickpockets actively target the Circumvesuviana train — wear crossbody bags in front, or book a private coach from Naples port.'],
+    quickPins:[
+      { label:'Ischia Porto', q:'Ischia Porto' },
+      { label:'Molo Beverello', q:'Molo Beverello Napoli' },
+      { label:'Pompeii Porta Marina', q:'Parco Archeologico di Pompei Porta Marina' },
+      { label:'Hortus Pizza', q:'Hortus Porta Marina Pompei' }
+    ],
+    prep:[
+      'Pre-book Pompeii Plus (€25) timed entry tickets on pompeiisites.org (exact names on ID!)',
+      'Reserve private licensed Pompeii group guide + headsets (~€15–25/pp split 25 ways)',
+      'Confirm hydrofoil round-trip times & Naples port ↔ Pompeii coach (or Circumvesuviana)',
+      'Set phone alarm for 18:15 hard leave from Pompeii to make the last Naples → Ischia ferry'
+    ],
+    bring:['🪪 Photo ID (matches Pompeii ticket)','👟 Cushioned walking shoes (ancient cobbles!)','👒 Sun hat + refillable water bottle','🎒 Front crossbody bag + portable charger'],
+    shortcuts:[
+      { label:'🍝 Pompeii Pizza Stops', tab:'food' },
+      { label:'⛴️ Ferry Cutoffs & Transit', tab:'budget', sub:'move' }
+    ] },
 
   { id:'d5', short:'Sun 26', shortTitle:'Rome Day Trip', base:'Rome + Ischia', badge:'🏺 Rome Trip', emoji:'🏺', motif:'🍹', date:'Sunday, Sept 26', title:'Rome day trip', startLabel:'Leave Fiaiano villa at:', defaultStart:'06:00',
     summary:'An epic, walkable highlights loop in Rome: early hydrofoil, 70-min high-speed train, Colosseum → Forum → Trevi → Pantheon → Piazza Navona, and back to Ischia.',
@@ -1955,7 +2074,24 @@ const days = [
       { icon:'⛲', name:'Trevi Fountain, Piazza Navona & Spanish Steps', price:'Free', note:'All linked by an easy 20-min flat stroll through historic lanes — grab gelato along the way.' },
       { icon:'⚠️', name:'Vatican Museums & Sistine Chapel (SKIP on day trip)', price:'Free last Sun (huge lines)', note:'Free 09:00–14:00 (last entry 12:30), walk-in only with 2–3+ hr queues. Save for another trip!' }
     ],
-    tips:['Book Trenitalia Offerta Gruppi (30% off Base for 10+) or Italo Group (adjoining seats + free name changes) 2–3 months ahead.','Leave Roma Termini no later than ~18:00–18:30 so you reach Naples with ~90 min buffer before the last Ischia ferry.','Skip the Vatican Museums on Sept 26 — free last-Sunday queues will eat half your day.'] },
+    tips:['Book Trenitalia Offerta Gruppi (30% off Base for 10+) or Italo Group (adjoining seats + free name changes) 2–3 months ahead.','Leave Roma Termini no later than ~18:00–18:30 so you reach Naples with ~90 min buffer before the last Ischia ferry.','Skip the Vatican Museums on Sept 26 — free last-Sunday queues will eat half your day.'],
+    quickPins:[
+      { label:'Napoli Centrale', q:'Stazione di Napoli Centrale' },
+      { label:'Colosseum', q:'Colosseo Roma' },
+      { label:'Pantheon', q:'Pantheon Roma' },
+      { label:'Piazza Navona', q:'Piazza Navona Roma' }
+    ],
+    prep:[
+      'Book Frecciarossa (30% group off) or Italo Group RT tickets Napoli ↔ Roma Termini 2–3 mo ahead',
+      'Book Colosseum + Forum timed tickets exactly 30 days ahead on ticketing.colosseo.it',
+      'Book Pantheon timed entry (€7) & reserve early dinner near Piazza Navona (16:30)',
+      'Pre-book early ~06:00 Fiaiano vans + late-night return vans from Ischia Porto'
+    ],
+    bring:['🪪 Passport / photo ID (required at Colosseum!)','🚆 Offline QR screenshots of train & ferry tickets','🔋 Power bank + comfy walking shoes','🧥 Light layer for early boat & late return'],
+    shortcuts:[
+      { label:'🍝 Rome Dinner Spots', tab:'food' },
+      { label:'⛴️ Last Ferry Cutoffs', tab:'budget', sub:'move' }
+    ] },
 
   { id:'d6', short:'Mon 27', shortTitle:'Fly Home', base:'Ischia → NAP', badge:'🧳 Departure', emoji:'🧳', motif:'🚤', date:'Monday, Sept 27', title:'Depart', startLabel:'Flight departs NAP at:', defaultStart:'14:00', reverse:true,
     summary:'The schedule counts backwards from your flight time. Being only 15 min from Ischia Porto gives you a calm departure morning.',
@@ -1973,7 +2109,23 @@ const days = [
       { icon:'🥐', name:'Bar Da Ciccio or Calise (Ischia Porto)', price:'€3–€6', note:'Grab one last warm sfogliatella or cornetto ischitano by the harbor before boarding.' },
       { icon:'🍋', name:'Limoncello & local ceramics', price:'€10–€25', note:'Pack bottles inside checked luggage (or buy duty-free after security at NAP).' }
     ],
-    tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 PM on departure day unless you take the very first hydrofoil (~06:30).'] }
+    tips:['Recommended: arrive at NAP at least 2.5 hr before an international flight.','Do not book flights before ~12:00 PM on departure day unless you take the very first hydrofoil (~06:30).'],
+    quickPins:[
+      { label:'Ischia Porto', q:'Ischia Porto' },
+      { label:'Bar Da Ciccio', q:'Bar Da Ciccio Ischia Porto' },
+      { label:'NAP Airport', q:'Naples International Airport' }
+    ],
+    prep:[
+      'Enter your exact NAP flight departure time in the Schedule tab so leave times auto-calculate',
+      'Confirm morning villa checkout time & return any rented scooters/cars by morning',
+      'Pre-book Fiaiano → Ischia Porto minibuses & Naples port → NAP airport transfers',
+      'Pack all limoncello / olive oil bottles (>100 ml) safely inside checked bags!'
+    ],
+    bring:['🪪 Passport + boarding pass','🧳 Checked bags packed (<50 lbs / 23 kg)','🍋 Liquids >100 ml in checked luggage','🔌 Double-check EU adapters & villa chargers'],
+    shortcuts:[
+      { label:'✈️ Flight Optimizer & Times', tab:'budget', sub:'opt' },
+      { label:'📝 Check Saved Notes', modal:'notes' }
+    ] }
 ];
 
 /* ---------- Exact Routes from Fiaiano Villa ---------- */
@@ -2183,8 +2335,8 @@ const vehicleClasses = [
   {
     id:'cc50', category:'Scooters', icon:'🛵', shortName:'50cc Moped', name:'50cc Moped / Scooter', recommended:false,
     models:'Piaggio Liberty 50 · Piaggio Zip 50',
-    rate:'€20–€35 / day', riders:'1 rider best', hills:'Struggles 2-up on steep hills', deposit:'€150–€250',
-    verdict:'Good budget choice for a solo rider sticking to coastal loops (Ischia Porto, Ponte, Casamicciola, Lacco Ameno). Avoid carrying a passenger up Fiaiano or Serrara mountain grades.',
+    rate:'€20–€35 / day', riders:'1 rider ONLY on hills', hills:'280m Fiaiano climb: solo OK (15–25 km/h), avoid 2-up', deposit:'€150–€250',
+    verdict:'Doable for 1 solo rider climbing from Ischia Porto up to Fiaiano (250–300m elev., 6–10% grade — you’ll slow to ~15–25 km/h on steeper switchbacks). Do NOT put 2 adults on a 50cc for Fiaiano or mountain passes — pick 1 scooter per rider or a compact car instead.',
     license:'Standard US Driver’s License + AAA IDP (no motorcycle endorsement required).'
   },
   {
@@ -2365,6 +2517,8 @@ createApp({
   setup() {
     const saved = JSON.parse(localStorage.getItem('ischia2027') || '{}');
     const tab = ref('plan');
+    const daySub = ref('schedule');
+    const dayBriefCopied = ref(false);
     const islandSub = ref('vote');
     const ridesSub = ref('routes');
     const budgetSub = ref('daily');
@@ -2418,7 +2572,8 @@ createApp({
     };
 
     const dark = ref(saved.dark ?? window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
-    const palette = ref(saved.palette || 'ischia');
+    const validPaletteIds = palettes.map(p => p.id);
+    const palette = ref(validPaletteIds.includes(saved.palette) ? saved.palette : 'ischia');
     const fontScale = ref(saved.fontScale || 'md');
     const mapsProvider = ref(saved.mapsProvider || (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? 'apple' : 'google'));
     const scratchpad = ref(saved.scratchpad || '');
@@ -2730,6 +2885,30 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     };
     const finalTime = d => { const s = schedule(d); return s.length ? s[s.length - 1].to : '—'; };
     const doneCount = (prefix, arr) => arr.filter(x => checks[prefix + x]).length;
+    const dayPrepDone = d => doneCount('prep:' + d.id + ':', d.prep || []);
+    const totalPrepAll = computed(() => days.reduce((s, d) => s + (d.prep ? d.prep.length : 0), 0));
+    const totalPrepDone = computed(() => days.reduce((s, d) => s + dayPrepDone(d), 0));
+    const runDayShortcut = sc => {
+      if (sc.modal === 'notes') { showNotesModal.value = true; return; }
+      if (sc.routeId) selectedRouteId.value = sc.routeId;
+      if (sc.tab) goTab(sc.tab, sc.sub);
+    };
+    const copyDayBrief = async d => {
+      const sched = schedule(d);
+      const lines = [
+        `${d.emoji} ${d.date} — ${d.title}`,
+        `📍 ${d.base} · Est. €${Math.round(dayCost(d).ppTotal)}/pp`,
+        d.id === 'wedding' ? '💙 DRESS CODE: Everyone wear BLUE for the ceremony!' : null,
+        d.legs.length ? `🕒 ${d.startLabel} ${starts[d.id]} (Final arrival ~${finalTime(d)})` : null,
+        ...sched.slice(0, 6).map(l => `• ${l.from} ${l.icon} ${l.label}`),
+        sched.length > 6 ? `• ... (${sched.length} legs total — open app for full timeline)` : null,
+        (d.bring && d.bring.length) ? `🎒 Bring: ${d.bring.join(' · ')}` : null,
+        `🔗 https://nolanshirley.github.io/ischia-italy-2027/#plan`
+      ].filter(Boolean).join('\n');
+      await copyTextFallback(lines);
+      dayBriefCopied.value = true;
+      setTimeout(() => { dayBriefCopied.value = false; }, 2200);
+    };
 
     // 5 clean, balanced mobile/iPad tabs (RSVP lives prominently at the top of the page!)
     const navs = [
@@ -2741,12 +2920,12 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
     ];
 
     return {
-      tab, islandSub, ridesSub, budgetSub, islandFilter, selectedRouteId, selectedVehicleId, selectedAgencyIdx, rentalQuoteCopied, foodArea, goTab,
+      tab, daySub, dayBriefCopied, islandSub, ridesSub, budgetSub, islandFilter, selectedRouteId, selectedVehicleId, selectedAgencyIdx, rentalQuoteCopied, foodArea, goTab,
       showQuickJump, showHeaderHelp, showSosModal, showThemeModal, showNotesModal, dayStripRef,
       dayIdx, selectDay, days, day, dark, palette, palettes, fontScale, stepFont, applyTheme, mapsProvider, toggleMapsProvider, mapsUrl, routeMapsUrl, scratchpad,
       starts, checks, votes, votesCopied, castVote, shareMyVotes, filteredActivities, topVotedActivities, totalActivityVotes, filteredRestaurants, topVotedFood, totalFoodVotes,
       vehicleClasses, activeVehicle, selectVehicle, rentalAgencies, activeAgency, selectAgency, ridingRoutes, activeRoute, activeRouteIndex, selectRoute, stepRoute, ztlZones, rideChecklist, copyRentalInquiry,
-      navs, daysLeft, schedule, finalTime, totalHours, doneCount, save, window,
+      navs, daysLeft, schedule, finalTime, totalHours, doneCount, dayPrepDone, totalPrepDone, totalPrepAll, copyDayBrief, runDayShortcut, save, window,
       groupSize, villaCost, fxRate, includeFlights, flightPick, flightSummary, grandTotals, setFlightPrice,
       priority, hourValue, spendStyle, spendStyles, spendStyleLabel, dayCost, activeDayCost, allInTotals,
       picks, copied, optLegs, tripTotals, quoteEmail, quoteChecks, setPrice, resetPicks, copyQuote,
