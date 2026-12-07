@@ -258,6 +258,19 @@
   .dark .rsvp-submit-btn { background-color: var(--accent); background-image: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #ffffff) 100%); color: #041d26; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* ── Tasteful Place Photos & Tap-to-Zoom Lightbox ── */
+  .photo-banner { position: relative; width: 100%; height: 132px; border-radius: 0.95rem; overflow: hidden; cursor: zoom-in; border: 1px solid var(--border); background: var(--bg); }
+  @media (min-width: 640px) { .photo-banner { height: 168px; } }
+  .photo-banner img, .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+  .photo-banner:hover img, .photo-thumb:hover img { transform: scale(1.04); }
+  .photo-banner-caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.5rem 0.75rem 0.5rem; background: linear-gradient(to top, rgba(2, 6, 23, 0.78), rgba(2, 6, 23, 0)); color: #fff; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; pointer-events: none; }
+  .photo-thumb { position: relative; width: 78px; height: 78px; border-radius: 0.85rem; overflow: hidden; flex-shrink: 0; cursor: zoom-in; border: 1px solid var(--border); background: var(--bg); box-shadow: var(--shadow-sm); }
+  @media (min-width: 640px) { .photo-thumb { width: 92px; height: 92px; } }
+  .photo-thumb-wide { position: relative; width: 108px; height: 78px; border-radius: 0.85rem; overflow: hidden; flex-shrink: 0; cursor: zoom-in; border: 1px solid var(--border); background: var(--bg); box-shadow: var(--shadow-sm); }
+  @media (min-width: 640px) { .photo-thumb-wide { width: 136px; height: 92px; } }
+  .photo-thumb-wide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+  .photo-thumb-wide:hover img { transform: scale(1.04); }
   @media print { .mobile-bottom-nav, .floating-quick-fab, .desktop-nav, header button { display: none !important; } }
 </style>
 </head>
@@ -458,6 +471,15 @@
 
     <!-- Streamlined Active Day Detail Card -->
     <div :key="day.id" class="card motif-card p-4 sm:p-5 space-y-3.5 animate-fadeIn" :data-motif="day.motif || '🍋'">
+      <!-- Tasteful Scenic Banner Photo (Tap to Zoom) -->
+      <div v-if="day.photo" class="photo-banner photo-wrap" @click="openPhoto(day.photo, day.photoCaption || day.title)">
+        <img :src="day.photo" :alt="day.photoCaption || day.title" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
+        <div class="photo-banner-caption">
+          <span>📸 {{ day.photoCaption || day.base }}</span>
+          <span class="opacity-85 text-[10px]">Tap to enlarge</span>
+        </div>
+      </div>
+
       <!-- Day Header + Quick Copy Day Brief -->
       <div class="flex items-start justify-between gap-2 flex-wrap">
         <div>
@@ -675,17 +697,22 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div v-for="item in filteredActivities" :key="item.id" class="card motif-card p-4 flex flex-col justify-between gap-2.5" :data-motif="item.icon">
-          <div class="space-y-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="text-[10px] font-black uppercase tracking-wider muted">{{ item.town }} · {{ item.driveFromFiaiano }} from villa</p>
-                <h3 class="font-black text-base">{{ item.icon }} {{ item.name }}</h3>
-              </div>
-              <span class="chip text-[11px] whitespace-nowrap">{{ item.price }}</span>
+        <div v-for="item in filteredActivities" :key="item.id" class="card motif-card p-3.5 flex flex-col justify-between gap-2.5" :data-motif="item.icon">
+          <div class="flex items-start gap-3">
+            <div v-if="item.photo" class="photo-thumb photo-wrap" @click="openPhoto(item.photo, item.name + ' · ' + item.town)">
+              <img :src="item.photo" :alt="item.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
             </div>
-            <p class="text-xs">{{ item.desc }}</p>
-            <p class="text-[11px] muted"><b>Best way there:</b> {{ item.howToGet }}</p>
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-1.5">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-black uppercase tracking-wider muted">{{ item.town }} · {{ item.driveFromFiaiano }}</p>
+                  <h3 class="font-black text-sm sm:text-base leading-snug">{{ item.icon }} {{ item.name }}</h3>
+                </div>
+                <span class="chip text-[10px] whitespace-nowrap flex-shrink-0">{{ item.price }}</span>
+              </div>
+              <p class="text-xs leading-snug">{{ item.desc }}</p>
+              <p class="text-[11px] muted"><b>Way there:</b> {{ item.howToGet }}</p>
+            </div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-2 border-t flex-wrap" style="border-color:var(--border)">
             <div class="flex items-center gap-1.5">
@@ -778,11 +805,18 @@
         <p class="text-xs muted">Volcanic sandy beaches (lido loungers ~€10–25/pp + free public areas), packing checklist, and essential Italian.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div v-for="b in beaches" :key="b.name" class="card motif-card p-4 space-y-1.5" :data-motif="b.motif || '🐚'">
-          <h3 class="font-black">{{ b.name }} <span class="text-xs muted">· {{ b.town }}</span></h3>
-          <p class="text-xs">{{ b.vibe }}</p>
-          <p class="text-xs"><b>From Fiaiano:</b> {{ b.get }}</p>
-          <div class="flex items-center justify-between gap-2 pt-1">
+        <div v-for="b in beaches" :key="b.name" class="card motif-card p-3.5 space-y-2" :data-motif="b.motif || '🐚'">
+          <div class="flex items-start gap-3">
+            <div v-if="b.photo" class="photo-thumb photo-wrap" @click="openPhoto(b.photo, b.name + ' · ' + b.town)">
+              <img :src="b.photo" :alt="b.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
+            </div>
+            <div class="space-y-1 min-w-0 flex-1">
+              <h3 class="font-black text-sm sm:text-base leading-snug">{{ b.name }} <span class="text-xs muted font-bold">· {{ b.town }}</span></h3>
+              <p class="text-xs leading-snug">{{ b.vibe }}</p>
+              <p class="text-[11px] muted"><b>From Fiaiano:</b> {{ b.get }}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color:var(--border)">
             <span class="text-[11px] muted"><b>Best for:</b> {{ b.best }}</span>
             <a :href="mapsUrl(b.mapQuery)" target="_blank" rel="noopener" class="chip text-[11px] flex-shrink-0">
               {{ mapsProvider === 'apple' ? '🍎' : '🗺️' }} Maps
@@ -847,19 +881,24 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div v-for="r in filteredRestaurants" :key="r.id" class="card motif-card p-4 flex flex-col justify-between gap-2.5" :data-motif="r.icon">
-        <div class="space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <p class="text-[10px] font-black uppercase tracking-wider muted">{{ r.area }} · {{ r.distance }}</p>
-              <h3 class="font-black text-base">{{ r.icon }} {{ r.name }}</h3>
-            </div>
-            <span class="chip text-[11px] whitespace-nowrap">{{ r.price }}</span>
+      <div v-for="r in filteredRestaurants" :key="r.id" class="card motif-card p-3.5 flex flex-col justify-between gap-2.5" :data-motif="r.icon">
+        <div class="flex items-start gap-3">
+          <div v-if="r.photo" class="photo-thumb photo-wrap" @click="openPhoto(r.photo, r.name + ' · ' + r.area)">
+            <img :src="r.photo" :alt="r.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
           </div>
-          <p class="text-xs font-bold accent">{{ r.cuisine }}</p>
-          <p class="text-xs">{{ r.vibe }}</p>
-          <p class="text-xs"><b>Must order:</b> {{ r.mustOrder }}</p>
-          <p class="text-[11px] muted" v-if="r.tip">💡 {{ r.tip }}</p>
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-start justify-between gap-1.5">
+              <div class="min-w-0">
+                <p class="text-[10px] font-black uppercase tracking-wider muted">{{ r.area }} · {{ r.distance }}</p>
+                <h3 class="font-black text-sm sm:text-base leading-snug">{{ r.icon }} {{ r.name }}</h3>
+              </div>
+              <span class="chip text-[10px] whitespace-nowrap flex-shrink-0">{{ r.price }}</span>
+            </div>
+            <p class="text-[11px] font-bold accent">{{ r.cuisine }}</p>
+            <p class="text-xs leading-snug">{{ r.vibe }}</p>
+            <p class="text-xs"><b>Must order:</b> {{ r.mustOrder }}</p>
+            <p class="text-[11px] muted" v-if="r.tip">💡 {{ r.tip }}</p>
+          </div>
         </div>
         <div class="flex items-center justify-between gap-2 pt-2 border-t flex-wrap" style="border-color:var(--border)">
           <div class="flex items-center gap-1.5">
@@ -1211,6 +1250,14 @@
 
       <!-- Active Route Detailed Turn-by-Turn Card (Immediately visible below!) -->
       <div v-if="activeRoute" :key="activeRoute.id" class="card p-4 sm:p-5 space-y-3.5 animate-fadeIn">
+        <div v-if="activeRoute.photo" class="photo-banner photo-wrap" @click="openPhoto(activeRoute.photo, activeRoute.name)">
+          <img :src="activeRoute.photo" :alt="activeRoute.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
+          <div class="photo-banner-caption">
+            <span>📸 {{ activeRoute.photoCaption || activeRoute.shortName }}</span>
+            <span class="opacity-85 text-[10px]">Tap to enlarge</span>
+          </div>
+        </div>
+
         <div class="flex items-start justify-between gap-3 flex-wrap border-b pb-3" style="border-color:var(--border)">
           <div class="space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -1307,20 +1354,27 @@
 
         <!-- Selected Vehicle Detail Card (Updates right below strip!) -->
         <div v-if="activeVehicle" :key="activeVehicle.id" class="rounded-xl p-3.5 space-y-2 animate-fadeIn" style="background:var(--bg);border:1.5px solid var(--accent)">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
-            <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h3 class="font-black text-sm sm:text-base">{{ activeVehicle.icon }} {{ activeVehicle.name }}</h3>
-                <span v-if="activeVehicle.recommended" class="verify">🏆 Best Pick for Ischia</span>
-              </div>
-              <p class="text-[11px] muted">{{ activeVehicle.models }}</p>
+          <div class="flex items-start gap-3">
+            <div v-if="activeVehicle.photo" class="photo-thumb-wide photo-wrap" @click="openPhoto(activeVehicle.photo, activeVehicle.name + ' (' + activeVehicle.models + ')')">
+              <img :src="activeVehicle.photo" :alt="activeVehicle.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
             </div>
-            <span class="font-black text-sm accent whitespace-nowrap">{{ activeVehicle.rate }}</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-[10px]">
-            <span class="chip">👥 {{ activeVehicle.riders }}</span>
-            <span class="chip">⛰️ {{ activeVehicle.hills }}</span>
-            <span class="chip">💳 Deposit {{ activeVehicle.deposit }}</span>
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="font-black text-sm sm:text-base">{{ activeVehicle.icon }} {{ activeVehicle.name }}</h3>
+                    <span v-if="activeVehicle.recommended" class="verify">🏆 Best Pick for Ischia</span>
+                  </div>
+                  <p class="text-[11px] muted">{{ activeVehicle.models }}</p>
+                </div>
+                <span class="font-black text-sm accent whitespace-nowrap">{{ activeVehicle.rate }}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px]">
+                <span class="chip">👥 {{ activeVehicle.riders }}</span>
+                <span class="chip">⛰️ {{ activeVehicle.hills }}</span>
+                <span class="chip">💳 Deposit {{ activeVehicle.deposit }}</span>
+              </div>
+            </div>
           </div>
           <p class="text-xs leading-relaxed">{{ activeVehicle.verdict }}</p>
           <p class="text-[11px] pt-1.5 border-t muted" style="border-color:var(--border)"><b>🪪 License:</b> {{ activeVehicle.license }}</p>
@@ -1358,14 +1412,21 @@
 
         <!-- Selected Rental Agency Detail Card (Updates right below strip!) -->
         <div v-if="activeAgency" :key="activeAgency.name" class="rounded-xl p-3.5 space-y-2 animate-fadeIn" style="background:var(--bg);border:1.5px solid var(--accent)">
-          <div class="flex items-start justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="font-black text-sm sm:text-base">{{ activeAgency.icon }} {{ activeAgency.name }}</h3>
-              <p class="text-[11px] accent font-bold">{{ activeAgency.area }} · {{ activeAgency.address }}</p>
+          <div class="flex items-start gap-3">
+            <div v-if="activeAgency.photo" class="photo-thumb-wide photo-wrap" @click="openPhoto(activeAgency.photo, activeAgency.name + ' · ' + activeAgency.area)">
+              <img :src="activeAgency.photo" :alt="activeAgency.name" loading="lazy" decoding="async" @error="hideBrokenPhoto" />
             </div>
-            <span class="chip on text-[10px] whitespace-nowrap">{{ activeAgency.delivery }}</span>
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 class="font-black text-sm sm:text-base">{{ activeAgency.icon }} {{ activeAgency.name }}</h3>
+                  <p class="text-[11px] accent font-bold">{{ activeAgency.area }} · {{ activeAgency.address }}</p>
+                </div>
+                <span class="chip on text-[10px] whitespace-nowrap">{{ activeAgency.delivery }}</span>
+              </div>
+              <p class="text-xs"><b>Fleet:</b> {{ activeAgency.fleet }}</p>
+            </div>
           </div>
-          <p class="text-xs"><b>Fleet:</b> {{ activeAgency.fleet }}</p>
           <p class="text-xs muted">{{ activeAgency.note }}</p>
           <div class="flex items-center gap-2 flex-wrap pt-1">
             <a :href="activeAgency.url" target="_blank" rel="noopener" class="btn px-3.5 py-1.5 text-xs">🌐 Visit Website</a>
@@ -1785,6 +1846,20 @@
         <span>✅ Auto-saved on this device</span>
         <button class="btn px-4 py-1.5 text-xs" @click="showNotesModal = false">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: TAP-TO-ZOOM PHOTO LIGHTBOX ================= -->
+  <div v-if="lightbox" class="modal-overlay" @click.self="lightbox = null" role="dialog" aria-modal="true" aria-label="Photo Preview">
+    <div class="modal-card p-3 sm:p-4 space-y-2.5" style="max-width:780px">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs sm:text-sm font-black truncate">📸 {{ lightbox.caption }}</p>
+        <button class="chip text-xs" @click="lightbox = null">✕ Close</button>
+      </div>
+      <div class="rounded-xl overflow-hidden bg-black/90 flex items-center justify-center">
+        <img :src="lightbox.src" :alt="lightbox.caption" class="w-full max-h-[72dvh] object-contain" />
+      </div>
+      <p class="text-[10px] muted text-right">Real place &amp; vehicle reference photo · Wikimedia Commons</p>
     </div>
   </div>
 
@@ -2512,6 +2587,90 @@ const rideChecklist = [
   'Never park in yellow lines or past a lit red "Varco Attivo" ZTL sign'
 ];
 
+/* ---------- Verified Real-Place & Vehicle Photos (Wikimedia Commons) ---------- */
+const PHOTOS = {
+  ischiaOverview: 'https://upload.wikimedia.org/wikipedia/commons/0/0d/Ischia_da_procida.jpg',
+  ischiaPorto:    'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Ischia_Porto_desde_el_mar_07.JPG/960px-Ischia_Porto_desde_el_mar_07.JPG',
+  castle:         'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Ischia-Castello_Aragonese_2.jpg/960px-Ischia-Castello_Aragonese_2.jpg',
+  cartaromana:    'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Castello_Aragonese_from_Cartaromana.jpg/960px-Castello_Aragonese_from_Cartaromana.jpg',
+  forio:          'https://upload.wikimedia.org/wikipedia/commons/2/25/Veduta_di_Forio.JPG',
+  soccorso:       'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Chiesa_del_soccorso_forio_d%27ischia.JPG/960px-Chiesa_del_soccorso_forio_d%27ischia.JPG',
+  citara:         'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Citara_beach_forio_panza_03.jpg/960px-Citara_beach_forio_panza_03.jpg',
+  maronti:        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Spiaggia_Maronti.JPG/960px-Spiaggia_Maronti.JPG',
+  santAngelo:     'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Ischia-Sant%27Angelo_-_panoramio.jpg/960px-Ischia-Sant%27Angelo_-_panoramio.jpg',
+  laccoAmeno:     'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Lacco_Ameno_Ischia.jpg/960px-Lacco_Ameno_Ischia.jpg',
+  sanMontano:     'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/San_Montano_bay_%283794687477%29.jpg/960px-San_Montano_bay_%283794687477%29.jpg',
+  epomeo:         'https://upload.wikimedia.org/wikipedia/commons/0/0c/Epomeo.jpg',
+  sailing:        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Milo_underway_in_the_Mediterranean_Sea_opposite_the_Reni_Beach_Rhodes_24_July_2016.jpg/960px-Milo_underway_in_the_Mediterranean_Sea_opposite_the_Reni_Beach_Rhodes_24_July_2016.jpg',
+  pompeii:        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Forum_%28Pompeii%29_and_the_Vesuvio.jpg/960px-Forum_%28Pompeii%29_and_the_Vesuvio.jpg',
+  colosseum:      'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg',
+  pantheon:       'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Pantheon_%28Rome%29_-_Right_side_and_front.jpg/960px-Pantheon_%28Rome%29_-_Right_side_and_front.jpg',
+  piazzaNavona:   'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Piazza_Navona_%28Rome%29_at_night.jpg/960px-Piazza_Navona_%28Rome%29_at_night.jpg',
+  liberty125:     'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/2023_Piaggio_Liberty_S_125_ABS.jpg/960px-2023_Piaggio_Liberty_S_125_ABS.jpg',
+  zip50:          'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Piaggio_ZIP_50.JPG/960px-Piaggio_ZIP_50.JPG',
+  vespa:          'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Vespa_GTV_310_2025.jpg/960px-Vespa_GTV_310_2025.jpg',
+  fiatPanda:      'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/2018_Fiat_Panda_Easy_1.2.jpg/960px-2018_Fiat_Panda_Easy_1.2.jpg',
+  ami:            'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Citro%C3%ABn_Ami_%2811%29.jpg/960px-Citro%C3%ABn_Ami_%2811%29.jpg',
+  ebike:          'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Electric_Wheels_in_Fort_Lauderdale%2C_Florida.jpg/960px-Electric_Wheels_in_Fort_Lauderdale%2C_Florida.jpg',
+  pizza:          'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Neapolitan_pizza_at_Trappica_%2848701940197%29.jpg/960px-Neapolitan_pizza_at_Trappica_%2848701940197%29.jpg',
+  sfogliatella:   'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Sfogliatelle_ricce_e_frolle.jpg/960px-Sfogliatelle_ricce_e_frolle.jpg',
+  gelato:         'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Delicious_Gelato_on_display.jpg/960px-Delicious_Gelato_on_display.jpg',
+  vongole:        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Linguine-alle-vongole.jpg/960px-Linguine-alle-vongole.jpg',
+  cacioPepe:      'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Cacio_e_pepe.jpg/960px-Cacio_e_pepe.jpg',
+  spritz:         'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Aperol_Spritz_aboard_Viking_Mariella.jpg/960px-Aperol_Spritz_aboard_Viking_Mariella.jpg',
+  panini:         'https://upload.wikimedia.org/wikipedia/commons/6/67/Italiano_sandwich_01.jpg'
+};
+
+const dayPhotos = {
+  d1:      [PHOTOS.ischiaPorto, 'Ischia Porto Harbor · Welcome to the Bay of Naples'],
+  d2:      [PHOTOS.forio,       'Forio West Coast · Sailing & Citara Thermal Pools'],
+  wedding: [PHOTOS.cartaromana, 'Ischia Coastline & Aragonese Castle · Wedding Friday 💙'],
+  d3:      [PHOTOS.pompeii,     'Pompeii Ancient Forum with Mount Vesuvius'],
+  d5:      [PHOTOS.colosseum,   'The Colosseum · Classic Walkable Rome Loop'],
+  d6:      [PHOTOS.ischiaOverview, 'Ischia from the Bay of Naples · Arrivederci!']
+};
+days.forEach(d => { if (dayPhotos[d.id]) { d.photo = dayPhotos[d.id][0]; d.photoCaption = dayPhotos[d.id][1]; } });
+
+const actPhotos = {
+  'sail-forio': PHOTOS.sailing,     'poseidon':    PHOTOS.citara,
+  'maronti':    PHOTOS.maronti,     'castle':      PHOTOS.castle,
+  'indiana':    PHOTOS.epomeo,      'santangelo':  PHOTOS.santAngelo,
+  'negombo':    PHOTOS.sanMontano,  'soccorso':    PHOTOS.soccorso,
+  'boat-loop':  PHOTOS.ischiaOverview, 'cartaromana': PHOTOS.cartaromana
+};
+islandActivities.forEach(a => { a.photo = actPhotos[a.id] || PHOTOS.ischiaOverview; });
+
+const beachPhotos = [PHOTOS.maronti, PHOTOS.cartaromana, PHOTOS.citara, PHOTOS.sanMontano, PHOTOS.santAngelo];
+beaches.forEach((b, i) => { b.photo = beachPhotos[i] || PHOTOS.ischiaOverview; });
+
+const foodPhotos = {
+  focolare:    PHOTOS.epomeo,       umberto:     PHOTOS.vongole,
+  emanuela:    PHOTOS.maronti,      bisboccia:   PHOTOS.panini,
+  raffaele:    PHOTOS.pizza,        ciccio:      PHOTOS.gelato,
+  calise:      PHOTOS.sfogliatella, celestino:   PHOTOS.spritz,
+  hortus:      PHOTOS.pizza,        delsole:     PHOTOS.pompeii,
+  grappolo:    PHOTOS.cacioPepe,    ginoepietro: PHOTOS.piazzaNavona
+};
+restaurants.forEach(r => { r.photo = foodPhotos[r.id] || PHOTOS.pizza; });
+
+const vehiclePhotos = {
+  cc125: PHOTOS.liberty125, cc50: PHOTOS.zip50, cc150: PHOTOS.vespa,
+  car:   PHOTOS.fiatPanda,  quad: PHOTOS.ami,   ebike: PHOTOS.ebike
+};
+vehicleClasses.forEach(v => { v.photo = vehiclePhotos[v.id] || PHOTOS.liberty125; });
+
+const agencyPhotos = [PHOTOS.ischiaPorto, PHOTOS.castle, PHOTOS.ischiaOverview, PHOTOS.santAngelo, PHOTOS.citara];
+rentalAgencies.forEach((ag, i) => { ag.photo = agencyPhotos[i] || PHOTOS.ischiaPorto; });
+
+const routePhotos = {
+  'ss270-loop':   [PHOTOS.laccoAmeno, 'SS270 Ring Road · Lacco Ameno, Forio & Serrara Ridge'],
+  'west-sunset':  [PHOTOS.soccorso,   'Forio Chiesa del Soccorso · West Coast Golden Hour'],
+  'castle-coast': [PHOTOS.castle,     'Ischia Ponte & Castello Aragonese · Easy Coastal Hop'],
+  'maronti-run':  [PHOTOS.maronti,    'Spiaggia dei Maronti · Sweeping South Coast Hairpins'],
+  'epomeo-ridge': [PHOTOS.epomeo,     'Mount Epomeo Ridge · Pine Hills & Winery Views']
+};
+ridingRoutes.forEach(rt => { if (routePhotos[rt.id]) { rt.photo = routePhotos[rt.id][0]; rt.photoCaption = routePhotos[rt.id][1]; } });
+
 /* ---------- Vue App ---------- */
 createApp({
   setup() {
@@ -2535,6 +2694,9 @@ createApp({
     const showSosModal = ref(false);
     const showThemeModal = ref(false);
     const showNotesModal = ref(false);
+    const lightbox = ref(null);
+    const openPhoto = (src, caption) => { lightbox.value = { src, caption }; };
+    const hideBrokenPhoto = e => { const wrap = e?.target?.closest?.('.photo-wrap'); if (wrap) wrap.style.display = 'none'; };
     const dayStripRef = ref(null);
 
     const applyRoute = () => {
@@ -2921,7 +3083,7 @@ Please quote per vehicle and in total, in euros, in English if possible. Thank y
 
     return {
       tab, daySub, dayBriefCopied, islandSub, ridesSub, budgetSub, islandFilter, selectedRouteId, selectedVehicleId, selectedAgencyIdx, rentalQuoteCopied, foodArea, goTab,
-      showQuickJump, showHeaderHelp, showSosModal, showThemeModal, showNotesModal, dayStripRef,
+      showQuickJump, showHeaderHelp, showSosModal, showThemeModal, showNotesModal, lightbox, openPhoto, hideBrokenPhoto, dayStripRef,
       dayIdx, selectDay, days, day, dark, palette, palettes, fontScale, stepFont, applyTheme, mapsProvider, toggleMapsProvider, mapsUrl, routeMapsUrl, scratchpad,
       starts, checks, votes, votesCopied, castVote, shareMyVotes, filteredActivities, topVotedActivities, totalActivityVotes, filteredRestaurants, topVotedFood, totalFoodVotes,
       vehicleClasses, activeVehicle, selectVehicle, rentalAgencies, activeAgency, selectAgency, ridingRoutes, activeRoute, activeRouteIndex, selectRoute, stepRoute, ztlZones, rideChecklist, copyRentalInquiry,
